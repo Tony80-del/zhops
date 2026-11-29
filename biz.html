@@ -2176,13 +2176,15 @@ function renderOverview(){
     { lbl:FT('线索','Khách tiềm năng'),   val:S.leads.length, color:'#0e7490' },
     { lbl:FT('已联系','Đã liên hệ'), val:S.leads.filter(function(l){return ['contacted','trial','enrolled'].includes(l.status);}).length, color:'#0891b2' },
     { lbl:FT('已试听','Đã học thử'), val:S.leads.filter(function(l){return ['trial','enrolled'].includes(l.status);}).length, color:'#b45309' },
-    /* ★ P-185：已报名只数「从线索转过来的」（有 leadId），否则业务部推来的学员会让漏斗倒挂（>100%） */
-    { lbl:FT('已报名','Đã ghi danh'), val:S.students.filter(function(x){ return x && x.leadId; }).length, color:'#0f7b52' },
+    /* ★ P-232（Tony 2026-11-29 拍板 A）：已报名 = 线索里状态为「已报名」的条数。
+       旧口径「数有 leadId 的学员」在演示库里恒为 0（学员都不是从线索转的），漏斗塌成 0 又不直观。
+       改后前四层 5→3→2→1 单调递减；在读 20 是规模指标，不进转化链（见下方 isScale）。 */
+    { lbl:FT('已报名','Đã ghi danh'), val:S.leads.filter(function(l){ return l && l.status==='enrolled'; }).length, color:'#0f7b52' },
     { lbl:FT('在读','Đang học'),   val:S.students.filter(function(s){return s.status==='在读';}).length, color:'#0f7b52' },
   ];
   /* 能量核心 + 卫星节点（P-227）：中心总转化，5 卫星=5 层，能量束相连。
-     ★ 业务口径全部沿用上面 stages：已报名只数有 leadId 的学员（防倒挂）、
-       总转化率口径「只算从线索转化的学员」、P-153 说明句在卡片下方。 */
+     ★ 业务口径（P-232 更新）：已报名 = 线索状态 enrolled 的条数、
+       总转化率 = 已报名线索 / 全部线索、在读标为规模指标不进转化链、P-153 说明句保留。 */
   var fmax = Math.max.apply(null, stages.map(function(x){return x.val;})) || 1;
   var top = stages[0].val || 0, won = stages[3].val || 0;
   var totalRate = top ? (won / top * 100).toFixed(1) : '0.0';
@@ -2207,22 +2209,28 @@ function renderOverview(){
     var nx = CX + R*Math.cos(a), ny = CY + R*Math.sin(a);
     var nr = 12 + st.val/fmax*15;                 /* 节点大小跟随人数 */
     var prev = i>0 ? stages[i-1] : null;
-    var rate = (prev && prev.val) ? Math.round(st.val/prev.val*100) : null;
-    var lost = (prev && prev.val>st.val) ? (prev.val-st.val) : 0;
+    /* ★ P-232：在读（末层）是规模指标，不进转化链——否则 1→20 会算出 2000% 的假转化率。 */
+    var isScale = (i === stages.length - 1);
+    var rate = (!isScale && prev && prev.val) ? Math.round(st.val/prev.val*100) : null;
+    var lost = (!isScale && prev && prev.val>st.val) ? (prev.val-st.val) : 0;
     var cc = EC_COLORS[i];
-    /* 能量束（实线底 + 流光） */
-    eh += '<line x1="'+CX+'" y1="'+CY+'" x2="'+nx.toFixed(1)+'" y2="'+ny.toFixed(1)+'" stroke="'+cc+'" stroke-width="2" opacity=".25"/>';
-    eh += '<line class="ec-flow" x1="'+CX+'" y1="'+CY+'" x2="'+nx.toFixed(1)+'" y2="'+ny.toFixed(1)+'" stroke="'+cc+'" stroke-width="1.5" opacity=".8" style="animation-delay:'+(i*.2)+'s"/>';
-    /* 层间转化率写在能量束中点 */
-    if(rate !== null){
-      eh += '<text x="'+((CX+nx)/2).toFixed(1)+'" y="'+((CY+ny)/2-6).toFixed(1)+'" text-anchor="middle" fill="#22d3ee" font-size="9" class="ec-v">'+rate+'%</text>';
+    /* 能量束：转化链用实线+流光；在读用虚线只做参照，不算转化 */
+    if(!isScale){
+      eh += '<line x1="'+CX+'" y1="'+CY+'" x2="'+nx.toFixed(1)+'" y2="'+ny.toFixed(1)+'" stroke="'+cc+'" stroke-width="2" opacity=".25"/>';
+      eh += '<line class="ec-flow" x1="'+CX+'" y1="'+CY+'" x2="'+nx.toFixed(1)+'" y2="'+ny.toFixed(1)+'" stroke="'+cc+'" stroke-width="1.5" opacity=".8" style="animation-delay:'+(i*.2)+'s"/>';
+      /* 层间转化率写在能量束中点 */
+      if(rate !== null){
+        eh += '<text x="'+((CX+nx)/2).toFixed(1)+'" y="'+((CY+ny)/2-6).toFixed(1)+'" text-anchor="middle" fill="#22d3ee" font-size="9" class="ec-v">'+rate+'%</text>';
+      }
+    } else {
+      eh += '<line x1="'+CX+'" y1="'+CY+'" x2="'+nx.toFixed(1)+'" y2="'+ny.toFixed(1)+'" stroke="'+cc+'" stroke-width="1" stroke-dasharray="3 5" opacity=".25"/>';
     }
     eh += '<g class="ec-rise" style="animation-delay:'+(i*.07)+'s">';
     eh += '<polygon class="ec-spin-rev" points="'+hexPts(nx,ny,nr+6)+'" fill="none" stroke="'+cc+'" stroke-width="1" opacity=".45"/>';
     eh += '<polygon points="'+hexPts(nx,ny,nr)+'" fill="url(#ecg'+i+')" stroke="'+cc+'" stroke-width="1.6" filter="url(#ecGl)"/>';
     eh += '<text class="ec-v" x="'+nx.toFixed(1)+'" y="'+(ny+4)+'" text-anchor="middle" fill="#fff" font-size="13" data-cnt="'+st.val+'">0</text>';
     var ty = ny + (ny < CY ? -nr-16 : nr+20);
-    eh += '<text x="'+nx.toFixed(1)+'" y="'+ty.toFixed(1)+'" text-anchor="middle" fill="#a9c2e0" font-size="10.5">'+st.lbl+'</text>';
+    eh += '<text x="'+nx.toFixed(1)+'" y="'+ty.toFixed(1)+'" text-anchor="middle" fill="#a9c2e0" font-size="10.5">'+st.lbl+(isScale?' · '+FT('规模','Quy mô'):'')+'</text>';
     if(lost){ eh += '<text class="ec-float" x="'+(nx+11).toFixed(1)+'" y="'+(ny+3).toFixed(1)+'" fill="#f87171" font-size="9" class="ec-v">-'+lost+'</text>'; }
     eh += '</g>';
   });
@@ -2236,8 +2244,8 @@ function renderOverview(){
   eh += '</g>';
   eh += '</svg>';
   eh += '<div class="fn-total">'+FT('总转化率','Tỷ lệ chuyển đổi tổng')+' <b>'+totalRate+'%</b>'+
-        '<span>'+FT('（线索 '+top+' → 已报名 '+won+' · 只算从线索转化的学员）',
-           '(Khách tiềm năng '+top+' → Đã ghi danh '+won+' · chỉ tính học viên chuyển từ khách tiềm năng)')+'</span></div>';
+        '<span>'+FT('（线索 '+top+' → 已报名 '+won+' · 按线索状态统计；在读 '+stages[4].val+' 仅作规模参考）',
+           '(Khách tiềm năng '+top+' → Đã ghi danh '+won+' · theo trạng thái; Đang học '+stages[4].val+' chỉ là quy mô)')+'</span></div>';
   document.getElementById('funnel').innerHTML = eh;
 
   /* 数字滚动（count-up），尊重系统「减少动态效果」 */
@@ -3016,7 +3024,7 @@ function renderReport(){
               .reduce(function(a,p){ return a + (Number(p.amount)||0); },0);
   /* 漏斗转化（跟总览同口径） */
   var fLeads = (S.leads||[]).length;
-  var fWon = (S.students||[]).filter(function(x){ return x && x.leadId; }).length;
+  var fWon = (S.leads||[]).filter(function(l){ return l && l.status==='enrolled'; }).length;
   var fRate = fLeads ? (fWon / fLeads * 100).toFixed(1) : '0.0';
 
   /* ---- 市场月报：本月情报摘要 ---- */

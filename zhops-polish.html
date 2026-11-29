@@ -564,7 +564,7 @@ code{font-family:var(--mono);font-size:12px;background:var(--surface-3);padding:
   <!-- ============ 2026-11-29 ============ -->
   <div class="day-panel on" data-day="2026-11-29">
     <div class="card">
-      <h2>2026-11-29 · 打磨记录<span class="n">10 行 · 已打磨 10 · 待打磨 0</span><span class="sp"></span>
+      <h2>2026-11-29 · 打磨记录<span class="n">14 行 · 已打磨 14 · 待打磨 0</span><span class="sp"></span>
         <span class="hint">✅已打磨 · ⏳打磨中 · ⬜待打磨 · ⛔搁置 · 等验收</span></h2>
       <div class="bd">
         <table>
@@ -572,6 +572,42 @@ code{font-family:var(--mono);font-size:12px;background:var(--surface-3);padding:
             <th>编号</th><th>打磨项</th><th>类别</th><th>状态</th><th>提出</th><th>完成</th><th>记录</th>
           </tr></thead>
           <tbody>
+            <tr>
+              <td class="mono nw">P-235</td>
+              <td><b>【生产数据】清空云端 zhops/bizpayments（待入账中转镜像）</b><br><span style="color:var(--ink3);font-size:12px">Tony 说「📥 待入账为什么还残留，也必须清空」；只动数据，未改代码</span></td>
+              <td class="nw">跨端 · 财务/业务</td>
+              <td><span class="b done">✅已打磨</span></td>
+              <td class="mono nw">11-29</td>
+              <td class="mono nw">11-29</td>
+              <td>Tony 说「📥 待入账（来自业务部）这一个为什么还残留着？也必须把它清空」。只读核查：`📥 待入账` 是 <b>L-03 钱线</b>中转镜像，真相源在云端 <span class="mono">zhops/bizpayments</span>（业务部专属文档 <span class="mono">app=zhops.biz</span>），财务端 <span class="mono">onSnapshot</span> 实时订阅收到就重画（只读、不自动入账）。云端实况 <b>5 条待入账流水 + 3 张收费单快照</b>（st21/B-001~003 历史演示数据）。<b>备份</b> <span class="mono">/tmp/bizpayments-cloud.json</span> → PATCH <span class="mono">payload={"__app":"zhops.biz","at":…,"payments":[],"bills":[]}</span>，HTTP 200，<b>回读确认 0 流水 / 0 单</b>。这份是业务部专属，与 P-234 的 approvals 是不同文档、未误伤他端。<b>这是 Tony 明确指令的 Firebase 生产数据删除</b>；未改代码、未 commit/push、未发布、四闸门仍 0/4。</td>
+            </tr>
+            <tr>
+              <td class="mono nw">P-234</td>
+              <td><b>【生产数据】清空云端 zhops/approvals（人事工资单 + 业务部月租单）</b><br><span style="color:var(--ink3);font-size:12px">Tony 明确授权连云端一起删；只动数据，未改代码</span></td>
+              <td class="nw">跨端 · 财务/人事/业务</td>
+              <td><span class="b done">✅已打磨</span></td>
+              <td class="mono nw">11-29</td>
+              <td class="mono nw">11-29</td>
+              <td>Tony 说「审批 · 人事提交的工资单，把它清空」→ 选 <b>B 连云端一起删</b>。<b>只读 GET</b> <span class="mono">zhops/approvals</span>（Firebase 生产 <span class="mono">hsk-class-v1</span>，公开 key）发现 <b>2 张单</b>：① <span class="mono">v-hr-2026-10</span> 人事工资单（全 0 测试单、姓名空、提交 10-31）；② <span class="mono">v-biz-rent-2026-11-1</span> 业务部月租单 20,000,000（Bình Thanh 场地、提交 11-19）。<b>先备份</b> <span class="mono">/tmp/approvals-cloud.json</span>。<b>最终确认</b> Tony 选「两张都删（整份清空）」→ PATCH <span class="mono">payload={"vouchers":[]}</span>（保留 app=zhops.biz 与文档结构，用 fsPatchVoucher 同一套整份写回），HTTP 200；<b>回读确认 0 张单据</b>。各端本地镜像下次「从云端拉取」/实时 onSnapshot 自动变空，未逐端手改。<b>这是 Tony 明确授权的 Firebase 生产数据删除</b>；未改代码、未 commit/push、未发布、四闸门仍 0/4。</td>
+            </tr>
+            <tr>
+              <td class="mono nw">P-233</td>
+              <td><b>【财务】收入加「清空收入」按钮（一键清不真实数据）</b><br><span style="color:var(--ink3);font-size:12px">Tony 说收入里有不真实数据要移除；选只清数据保留功能 + 按钮手点</span></td>
+              <td class="nw">财务端 · 收入</td>
+              <td><span class="b done">✅已打磨</span></td>
+              <td class="mono nw">11-29</td>
+              <td class="mono nw">11-29</td>
+              <td>Tony 说「收入里的一些数据不真实，先把它移除」→ 澄清后选<b>只清数据保留收入功能 + 加「清空收入」按钮自己点</b>。<b>关键只读结论</b>：收入数据在 <span class="mono">S.income[]</span>（localStorage <span class="mono">zhops.fin.v1</span>），代码 <span class="mono">demo()/blank()</span> 里 income 本就是空的 → 现存几条是手动记的/入账的真存盘，改假数据无用；删除走 <span class="mono">save()</span> 会覆盖云端 finmaster 镜像（Tony 已确认）。<b>改前备份</b> <span class="mono">/tmp/finance.before-clear-income-20261129-1952.html</span>。<b>改动（docs/finance.html）</b>：① 收款记录卡头加「清空收入」按钮（:493，title 说明不影响支出/工资/审批）；② 按钮监听（:3303）二次 confirm 报条数，确认后<b>只</b> <span class="mono">S.income=[]</span> 再 save/render/refresh，空时 alert 提示；③ 越语字典补 3 条（清空收入/按钮 title/空提示）。<b>验证</b>：check-fin-expense 39/0（新增 [6b] 7 断言：按钮在/取消不动/确认清空/支出审批不被动/空提示）、p139 越语 67/0、全套 run.sh 81/0、node --check PASS。<b>清数据这个动作由 Tony 自己点按钮完成</b>（AI 不代按钱线按钮）；未 commit/push、未发布、未碰 Firebase。</td>
+            </tr>
+            <tr>
+              <td class="mono nw">P-232</td>
+              <td><b>【口径修正】漏斗「已报名」按线索状态算（方案 A）</b><br><span style="color:var(--ink3);font-size:12px">旧口径只数有 leadId 的学员→演示库恒为 0，漏斗塌成 0；改后 5→3→2→1 单调递减</span></td>
+              <td class="nw">业务部 · 总览</td>
+              <td><span class="b done">✅已打磨</span></td>
+              <td class="mono nw">11-29</td>
+              <td class="mono nw">11-29</td>
+              <td>Tony 说「这一个可以做」（m04478）→ ask_user_question 三方案，选<b>方案 A：已报名 = 线索里状态 enrolled 的条数</b>。<b>改前备份</b> <span class="mono">/tmp/biz.html.before-funnel-enrolled-20261129-1930.html</span>、<span class="mono">/tmp/check-funnel.before-enrolled-20261129.js</span>。<b>改动（docs/biz.html 6 处）</b>：① 已报名 stage 由 <span class="mono">S.students.filter(leadId)</span> 改为 <span class="mono">S.leads.filter(status==='enrolled')</span>；② 在读（末层）标为规模指标 <span class="mono">isScale</span>——不算层间转化率/流失（否则 1→20 算出 2000% 假转化），能量束改虚线只做参照，标签加「· 规模/Quy mô」；③ 总转化率说明改「按线索状态统计；在读 20 仅作规模参考」+越语；④ 经营月报 fWon 同口径（注释明写跟总览一致）。<b> Tony 新口径覆盖旧 P-153/P-185「总览保留历史口径/已报名只数 leadId」</b>（技能 §3/§13 已由本轮拍板取代）。<b>探针</b>：check-funnel.js 迁 [3][4] 旧断言→新口径、加 [9] 三处口径一致性守卫，36/36；<b>反向控制</b>副本改回旧口径→31/36 报红 5 项（证明非装饰品）。<b>验证</b>：全套 run.sh 81/0、node --check PASS、P-138 越语 68/68、真实浏览器渲染漏斗 5→3→2→1 + 在读20标规模 + 总转化率 20.0% + 零 JS 报错。<b>未 commit/push、未发布、未碰 Firebase</b>；四闸门仍 0/4。</td>
+            </tr>
             <tr>
               <td class="mono nw">P-231</td>
               <td><b>【修 bug】点子视图全空白（P-230 驾驶舱合并误吞 &lt;/div&gt;）</b><br><span style="color:var(--ink3);font-size:12px">数据没丢，是 DOM 嵌套把子页面全挡住</span></td>
