@@ -165,7 +165,7 @@ code{font-family:var(--mono);font-size:12px;background:var(--surface-3);padding:
 
   <!-- ============ 日期切换 ============ -->
   <div class="days">
-    <button class="on" data-day="2026-11-29">2026-11-29 · 今天<span class="c">7</span></button>
+    <button class="on" data-day="2026-11-29">2026-11-29 · 今天<span class="c">8</span></button>
     <button data-day="2026-11-28">2026-11-28<span class="c">1</span></button>
     <button data-day="2026-11-25">2026-11-25<span class="c">2</span></button>
     <button data-day="2026-11-24">2026-11-24<span class="c">1</span></button>
@@ -564,7 +564,7 @@ code{font-family:var(--mono);font-size:12px;background:var(--surface-3);padding:
   <!-- ============ 2026-11-29 ============ -->
   <div class="day-panel on" data-day="2026-11-29">
     <div class="card">
-      <h2>2026-11-29 · 打磨记录<span class="n">7 行 · 已打磨 7 · 待打磨 0</span><span class="sp"></span>
+      <h2>2026-11-29 · 打磨记录<span class="n">10 行 · 已打磨 10 · 待打磨 0</span><span class="sp"></span>
         <span class="hint">✅已打磨 · ⏳打磨中 · ⬜待打磨 · ⛔搁置 · 等验收</span></h2>
       <div class="bd">
         <table>
@@ -572,6 +572,33 @@ code{font-family:var(--mono);font-size:12px;background:var(--surface-3);padding:
             <th>编号</th><th>打磨项</th><th>类别</th><th>状态</th><th>提出</th><th>完成</th><th>记录</th>
           </tr></thead>
           <tbody>
+            <tr>
+              <td class="mono nw">P-231</td>
+              <td><b>【修 bug】点子视图全空白（P-230 驾驶舱合并误吞 &lt;/div&gt;）</b><br><span style="color:var(--ink3);font-size:12px">数据没丢，是 DOM 嵌套把子页面全挡住</span></td>
+              <td class="nw">业务部 · 总览</td>
+              <td><span class="b done">✅已打磨</span></td>
+              <td class="mono nw">11-29</td>
+              <td class="mono nw">11-29</td>
+              <td><b>Tony 报障</b>「左边栏显示学生档案 20 位，点进去页面全空；业务总览漏斗却正常」。先误判为标签页缓存/存档问题（让用户强刷、重开都没用），后改用<b>真实浏览器 computed style 诊断</b>才定位真因：学生视图自身 <span class="mono">display:block</span>，但其父元素竟是 <span class="mono">overview</span> 视图且 <span class="mono">display:none</span> —— <b>所有子视图（线索/学生/收费/市场…）被误包进 overview 里，overview 一隐藏，子视图全被父级藏起来</b>（数据 20 行其实已渲染，只是看不见）。<b>根因</b>：P-230 合并两张卡成驾驶舱时，区间替换吞掉了 overview 的闭合 <span class="mono">&lt;/div&gt;</span>；body 段 <span class="mono">&lt;div&gt;</span> 比 <span class="mono">&lt;/div&gt;</span> 多 1 个即铁证。对照 <b>git HEAD（已发布版）无此嵌套</b>，确认是未提交的 P-230 引入、线上不受影响。<b>修</b>：docs/biz.html overview 视图末尾补回 <span class="mono">&lt;/div&gt;</span>（带显式注释 <span class="mono">/data-view=overview</span>），备份 <span class="mono">/tmp/biz.html.before-div-fix-20261129-1905.html</span>。<b>验证</b>：真实浏览器模拟点击 10 个视图全部 OK、div 配平 244/244、全套 run.sh 81/0、node --check PASS。<b>探针补强（教训）</b>：本次 bug 探针全绿没发现——check-funnel.js 只做源码字符串断言、从不检查 DOM 嵌套；新增 [8] 节 2 断言（body 段 div 开闭配平 + overview 显式闭合标记），反向对照修复前备份 28/30 红 2 项、修复后 30/30。<b>未 commit/push、未发布、未碰 Firebase</b>；线上是 P-229 版本（无此 bug），P-230/P-231 均待发布。</td>
+            </tr>
+            <tr>
+              <td class="mono nw">P-230</td>
+              <td><b>【招生数据驾驶舱】三栏一屏统览</b><br><span style="color:var(--ink3);font-size:12px">左 4 张显示卡 · 中招生转化漏斗 · 右线索来源分布，同一个大框一屏看完</span></td>
+              <td class="nw">业务部 · 总览</td>
+              <td><span class="b done">✅已打磨</span></td>
+              <td class="mono nw">11-29</td>
+              <td class="mono nw">11-29</td>
+              <td>Tony 多轮概念迭代（v1 整屏拼合嫌"本来就这样"→ v2 误去掉右来源被打回 → v3 三栏拍板「就按照这个版本」）。<b>改前备份</b> <span class="mono">/tmp/biz.html.before-onescreen-dashboard-20261129-1822.html</span>。<b>改动（docs/biz.html）</b>：① CSS <span class="mono">.dash-grid</span> 由左漏斗右来源两栏 → 三栏 <span class="mono">278px / 1fr / 300px</span>，加 <span class="mono">.kcol</span>（左 4 卡竖排、角标明身份 人·获客/人·规模/钱·应收/钱·风险）、<span class="mono">.insight</span>（中列底部实时洞察）；② 顶部独立 <span class="mono">.stats</span> 行整块删除，4 张 KPI 卡移进驾驶舱左列（留住 kpi-* id）；③ 中列漏斗放大 + 底部实时洞察条（最大来源/本月新入学/逾期，从已算口径派生）；④ 右列来源分布保留；⑤ 副数字口径：线索卡改"累计线索 S.leads.length"、应收卡改"待收单据数"（主数字与钱口径一字不动）；⑥ BIZ_VI 补角标/关键指标/本月该收/累计线索等新文案，实时洞察动态渠道名走 SRC_VI 映射防越语残留。<b>业务口径一字不动</b>：总转化率、防倒挂（已报名只数有 leadId）、来源统计、P-153 说明句、双语。<b>探针</b>：check-funnel.js 备份 <span class="mono">/tmp/check-funnel.before-onescreen-20261129.js</span>，加 [7] 三栏结构 6 断言；<b>反向对照</b>改前备份 23/28 红 5 项、当前 28/28；P-138 越语首跑 18 条残留（"累计线索"未进字典 + "朋友介绍 40%"动态串）→ 补字典 + 走 SRC_VI 映射后 68/68。<b>验证全绿</b>：全套 run.sh 81/0、主 script node --check PASS、无头 Chrome dump-dom 三栏结构齐全、截图 /tmp/biz-onescreen.png。<b>没动</b>：12 板块结构、Firebase 生产、四闸门（仍 0/4）、发布（Tony 手点）、"已报名口径"（Tony 未点头）。<b>未发布、未 commit/push</b>。</td>
+            </tr>
+            <tr>
+              <td class="mono nw">P-229</td>
+              <td><b>【线上 Pages 发布】能量核心视觉生效</b><br><span style="color:var(--ink3);font-size:12px">P-228 能量核心推上线 · 发布后三件复核全绿</span></td>
+              <td class="nw">发布闸门</td>
+              <td><span class="b done">✅已打磨</span></td>
+              <td class="mono nw">11-29</td>
+              <td class="mono nw">11-29</td>
+              <td>Tony 明确点头「发布」。<b>发布前安全确认</b>：源仓库干净 HEAD=d75d528、本地=远端、目标仓库无分叉（2 个未跟踪备份不入白名单）。<b>执行</b> <span class="mono">sh build/publish-zhops.sh</span>，推 2 个变化页 biz.html + zhops-polish.html。<b>发布后三件复核全绿</b>：① 线上 sha 与本地产物逐字一致（biz=<span class="mono">f9ffc56b…</span>、zhops-polish=<span class="mono">a27d8371…</span>）；② 线上原文 grep：新能量核心 hexPts/ec-spin-rev/ec-flow/role=img 全命中，旧梯形 clip-path/fn-gap/fnBreathe 全为 0，业务口径「只算从线索转化的学员」「总览含已转出线索；侧栏只数待跟进的人。」保留；③ 无头 Chrome dump-dom 线上业务部 433615 字节、六边形 12 / 核心圆 5、JS 异常 0。<b>没动</b>：四闸门（仍 0/4）、Firebase 生产、自动发帖、已报名口径。注意：**P-229 台账本身是发布后记的，未再发线上（避免无限循环）**。</td>
+            </tr>
             <tr>
               <td class="mono nw">P-228</td>
               <td><b>【招生漏斗改版】能量核心 + 卫星节点</b><br><span style="color:var(--ink3);font-size:12px">梯形漏斗 → 深色数据舱 · 中心总转化率双环 · 5 卫星节点按人数 · 能量束流光</span></td>

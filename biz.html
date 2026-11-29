@@ -369,6 +369,59 @@ select.inp:focus,input.inp:focus{border-color:var(--brand);}
   .funnel{padding:10px 4px 8px}
   .fn-total{font-size:11px}
 }
+/* ---------------- 招生数据驾驶舱（P-230） ---------------- */
+/* 一整块深色大屏：左能量核心 + 右来源分布，同一套视觉语言 */
+.dash-grid{position:relative;display:grid;grid-template-columns:278px minmax(0,1fr) 300px;gap:18px;
+  padding:16px 18px 14px;border-radius:12px;overflow:hidden;align-items:stretch;
+  background:radial-gradient(420px 220px at 12% 0%,rgba(34,211,238,.10),transparent 70%),
+             radial-gradient(420px 220px at 92% 100%,rgba(167,139,250,.08),transparent 70%),
+             linear-gradient(160deg,#0c1730,#070d1a)}
+.dash-grid::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.12;
+  background-image:linear-gradient(rgba(80,140,220,.25) 1px,transparent 1px),linear-gradient(90deg,rgba(80,140,220,.25) 1px,transparent 1px);
+  background-size:22px 22px}
+.dash-col{position:relative;z-index:1;min-width:0;display:flex;flex-direction:column}
+.dash-col-h{font-size:11px;letter-spacing:1px;color:#7fa8d8;margin:0 0 6px 4px;font-weight:600}
+/* 漏斗放进驾驶舱：去掉自己的深色底，透明融入大屏；中间列放大当主角 */
+.dash-grid .funnel{background:none;padding:0;flex:1;display:flex;flex-direction:column;justify-content:center}
+.dash-grid .funnel::before{display:none}
+.dash-grid .funnel svg{max-width:520px}
+/* 左列：4 张 KPI 竖排（深色卡，角标明身份） */
+.kcol{display:grid;grid-template-rows:repeat(4,1fr);gap:11px;flex:1}
+.kcol .stat{position:relative;display:flex;flex-direction:column;justify-content:center;
+  background:rgba(20,34,62,.72);border:1px solid rgba(80,140,220,.16);border-left-width:3px;
+  padding:12px 15px;border-radius:10px;overflow:hidden}
+.kcol .stat .k{font-size:11px;color:#9fb6d6;display:flex;justify-content:space-between;align-items:center;gap:6px}
+.kcol .stat .kind{font-size:9px;color:#8fa6c8;border:1px solid rgba(80,140,220,.28);border-radius:9px;padding:1px 6px;white-space:nowrap;font-weight:400;letter-spacing:0}
+.kcol .stat .v{color:#e6f0ff;font-size:24px;line-height:1.15}
+.kcol .stat.acc .v{color:#22d3ee}.kcol .stat.ok .v{color:#34d399}
+.kcol .stat.amber .v{color:#fbbf24}.kcol .stat.bad .v{color:#f87171}
+.kcol .stat .d{font-size:10.5px;color:#9fb6d6;margin-top:4px}
+.kcol .stat .d b{color:#d7e6fb;font-family:var(--mono)}
+/* 中间列底部：实时洞察条 */
+.insight{margin-top:8px;border-radius:9px;padding:9px 12px;background:rgba(52,211,153,.05);border:1px solid rgba(52,211,153,.18);position:relative;z-index:1}
+.insight .ih{font-size:10px;color:#34d399;letter-spacing:1px;margin-bottom:5px}
+.insight ul{list-style:none;display:flex;gap:20px;flex-wrap:wrap}
+.insight li{font-size:10.5px;color:#a9c2e0}
+.insight li b{color:#d7e6fb;font-family:var(--mono)}
+.insight li::before{content:"\25B8 ";color:#22d3ee}
+@media(prefers-reduced-motion:reduce){.insight *{animation:none}}
+/* 来源分布：右侧发光占比条 */
+.src-panel{display:flex;flex-direction:column;gap:11px;padding:10px 6px}
+.src-item{position:relative}
+.src-item-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:5px;gap:8px}
+.src-item-name{font-size:12px;color:#c8daf0;font-weight:600}
+.src-item-val{font-family:var(--mono);font-size:13px;font-weight:800}
+.src-item-pct{font-family:var(--mono);font-size:10px;color:#7fa8d8;margin-left:6px}
+.src-track{height:12px;border-radius:6px;background:rgba(255,255,255,.06);overflow:hidden;position:relative}
+.src-fill{height:100%;border-radius:6px;opacity:.6;position:relative;overflow:hidden}
+.src-fill::after{content:"";position:absolute;inset:0;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);
+  transform:translateX(-100%);animation:srcScan 2.4s linear infinite}
+@keyframes srcScan{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+.src-empty{color:#7fa8d8;font-size:12px;padding:24px 4px;text-align:center}
+@media(prefers-reduced-motion:reduce){.src-fill::after{animation:none}}
+@media(max-width:720px){.dash-grid{grid-template-columns:1fr;gap:18px}.kcol{grid-template-columns:repeat(2,1fr);grid-template-rows:auto}}
+
 /* ---------------- 活动卡片 ---------------- */
 .evt-card{border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:10px;background:var(--surface);transition:border-color .15s;}
 .evt-card:hover{border-color:var(--brand);}
@@ -662,58 +715,62 @@ select.inp:focus,input.inp:focus{border-color:var(--brand);}
         <button class="btn pri" onclick="addLead()">+ 新线索</button>
       </div>
 
-      <!-- KPI -->
-      <div class="stats">
-        <div class="stat acc">
-          <div class="k">本月新增线索</div>
-          <div class="v" id="kpi-leads">—</div>
-          <div class="d">较上月 <b id="kpi-leads-d">—</b></div>
-        </div>
-        <div class="stat ok">
-          <div class="k">在读学员</div>
-          <div class="v" id="kpi-students">—</div>
-          <div class="d">本月新增 <b id="kpi-students-d">—</b></div>
-        </div>
-        <div class="stat amber">
-          <div class="k">本月应收</div>
-          <div class="v" id="kpi-revenue">—<small>VND</small></div>
-          <div class="d">已收 <b id="kpi-revenue-d">—</b></div>
-        </div>
-        <div class="stat bad">
-          <div class="k">逾期</div>
-          <div class="v" id="kpi-overdue">—<small>VND</small></div>
-          <div class="d"><b id="kpi-overdue-d">—</b> 人</div>
-        </div>
-      </div>
+      <!-- 招生数据驾驶舱（P-230）：能量核心 + 来源分布，一张大屏 -->
+       <div class="card marks">
+         <div class="card-h">
+           <h3>招生数据驾驶舱</h3>
+           <span class="sub">转化漏斗 · 来源分布</span>
+           <div class="sp"></div>
+         </div>
+         <div class="card-b">
+           <div class="dash-grid">
+              <!-- 左：4 张显示卡竖排 -->
+              <div class="dash-col">
+                <div class="dash-col-h">关键指标</div>
+                <div class="kcol">
+                  <div class="stat acc">
+                    <div class="k">本月新增线索<span class="kind">人·获客</span></div>
+                    <div class="v" id="kpi-leads">—</div>
+                    <div class="d">累计线索 <b id="kpi-leads-d">—</b> 条</div>
+                  </div>
+                  <div class="stat ok">
+                    <div class="k">在读学员<span class="kind">人·规模</span></div>
+                    <div class="v" id="kpi-students">—</div>
+                    <div class="d">本月新增 <b id="kpi-students-d">—</b> 人</div>
+                  </div>
+                  <div class="stat amber">
+                    <div class="k">本月该收<span class="kind">钱·应收</span></div>
+                    <div class="v" id="kpi-revenue">—<small>VND</small></div>
+                    <div class="d"><b id="kpi-revenue-d">—</b> 张单待收</div>
+                  </div>
+                  <div class="stat bad">
+                    <div class="k">逾期<span class="kind">钱·风险</span></div>
+                    <div class="v" id="kpi-overdue">—<small>VND</small></div>
+                    <div class="d"><b id="kpi-overdue-d">—</b> 人</div>
+                  </div>
+                </div>
+              </div>
+              <!-- 中：招生转化漏斗（放大） -->
+              <div class="dash-col">
+                <div class="dash-col-h">招生转化漏斗</div>
+                <div class="funnel" id="funnel"></div>
+                <div class="insight" id="dash-insight">
+                  <div class="ih"></div>
+                  <ul></ul>
+                </div>
+              </div>
+              <!-- 右：线索来源分布 -->
+              <div class="dash-col">
+                <div class="dash-col-h">线索来源分布</div>
+                <div class="src-panel" id="src-panel"></div>
+              </div>
+            </div>
+            <div style="color:var(--ink3);font-size:12px;margin-top:8px">总览含已转出线索；侧栏只数待跟进的人。</div>
+         </div>
+       </div>
+    </div><!-- /data-view=overview：P-230 合并驾驶舱时误吞的闭合 div，补回（否则子视图被包在 overview 里，父级 display:none 时全空白） -->
 
-      <!-- 漏斗 -->
-      <div class="card marks">
-        <div class="card-h">
-          <h3>招生漏斗</h3>
-          <span class="sub">线索 → 试听 → 报名 → 在读</span>
-          <div class="sp"></div>
-        </div>
-        <div class="card-b">
-          <div class="funnel" id="funnel"></div>
-          <div style="color:var(--ink3);font-size:12px;margin-top:8px">总览含已转出线索；侧栏只数待跟进的人。</div>
-        </div>
-      </div>
-
-      <!-- 来源分布 -->
-      <div class="card">
-        <div class="card-h">
-          <h3>线索来源分布</h3>
-          <span class="sub">各渠道占比</span>
-          <div class="sp"></div>
-        </div>
-        <div class="card-b">
-          <div class="src-bar" id="src-bar"></div>
-          <div class="src-legend" id="src-legend"></div>
-        </div>
-      </div>
-    </div>
-
-    <!-- ====== 线索池 ====== -->
+       <!-- ====== 线索池 ====== -->
     <div class="view" data-view="leads">
       <div class="page-h">
         <h2>线索池</h2>
@@ -2103,11 +2160,11 @@ function renderOverview(){
   var overdueAmt = overdue.reduce(function(a,b){ return a + Math.max(0, b.total - b.paid); }, 0);
 
   document.getElementById('kpi-leads').textContent = monthLeads.length;
-  document.getElementById('kpi-leads-d').textContent = '—';
+  document.getElementById('kpi-leads-d').textContent = S.leads.length;   /* 累计线索总数 */
   document.getElementById('kpi-students').textContent = S.students.filter(function(s){return s.status==='在读';}).length;
   document.getElementById('kpi-students-d').textContent = monthStus.length;
   document.getElementById('kpi-revenue').innerHTML = fmtVND(totalDue) + '<small>VND</small>';
-  document.getElementById('kpi-revenue-d').textContent = fmtVND(S.billing.reduce(function(a,b){return a+b.paid;},0)) + ' VND';
+  document.getElementById('kpi-revenue-d').textContent = activeBills.length;   /* 待收单据数（主数字仍=本月该收，钱口径不动）*/
   document.getElementById('kpi-overdue').innerHTML = fmtVND(overdueAmt) + '<small>VND</small>';
   document.getElementById('kpi-overdue-d').textContent = overdue.length;
 
@@ -2198,18 +2255,47 @@ function renderOverview(){
     window.requestAnimationFrame(step);
   });
 
-  /* 来源分布 */
+  /* 来源分布 → 驾驶舱右侧发光条（P-230）：统计口径一字不动，只换呈现 */
   var srcs = {};
   S.leads.forEach(function(l){ srcs[l.source] = (srcs[l.source]||0) + 1; });
   var total = S.leads.length || 1;
   var srcArr = Object.keys(srcs).map(function(k){ return {name:k, val:srcs[k], pct:Math.round(srcs[k]/total*100)}; });
   srcArr.sort(function(a,b){ return b.val - a.val; });
-  document.getElementById('src-bar').innerHTML = srcArr.map(function(s){
-    return '<div class="seg-s" style="width:'+s.pct+'%;background:'+(SRC_COLORS[s.name]||'#8aa3b5')+'">'+s.pct+'%</div>';
-  }).join('');
-  document.getElementById('src-legend').innerHTML = srcArr.map(function(s){
-    return '<span><i style="background:'+(SRC_COLORS[s.name]||'#8aa3b5')+'"></i>'+s.name+' '+s.val+'</span>';
-  }).join('');
+  /* 渠道名越语：品牌名（Zalo/Facebook/...）不翻，中文分类名翻 */
+  var SRC_VI = { '朋友介绍':'Người quen giới thiệu', '讲座会':'Hội thảo', '其他':'Khác' };
+  var spHtml = '';
+  if(!srcArr.length){
+    spHtml = '<div class="src-empty">'+FT('暂无线索数据','Chưa có dữ liệu khách')+'</div>';
+  } else {
+    srcArr.forEach(function(s,i){
+      var col = SRC_COLORS[s.name]||'#8aa3b5';
+      var nm = _vi ? (SRC_VI[s.name]||s.name) : s.name;
+      spHtml += '<div class="src-item ec-rise" style="animation-delay:'+(i*.06)+'s">'+
+        '<div class="src-item-top">'+
+          '<span class="src-item-name">'+esc(nm)+'</span>'+
+          '<span><span class="src-item-val" style="color:'+col+'">'+s.val+'</span>'+
+          '<span class="src-item-pct">'+s.pct+'%</span></span>'+
+        '</div>'+
+        '<div class="src-track"><div class="src-fill" style="width:'+s.pct+'%;background:'+col+'"></div></div>'+
+      '</div>';
+    });
+  }
+  document.getElementById('src-panel').innerHTML = spHtml;
+
+  /* 实时洞察（v3 三栏）：从已算好的口径派生，不改任何统计口径 */
+  var di = document.getElementById('dash-insight');
+  if (di){
+    var ins = [];
+    if (srcArr.length){
+      var topSrc = srcArr[0];
+      var topName = _vi ? (SRC_VI[topSrc.name]||topSrc.name) : topSrc.name;
+      ins.push(FT('最大来源','Nguồn lớn nhất')+' <b>'+esc(topName)+' '+topSrc.pct+'%</b>');
+    }
+    ins.push(FT('本月新入学','Nhập học tháng này')+' <b>'+monthStus.length+' '+FT('人','người')+'</b>');
+    ins.push(FT('逾期','Quá hạn')+' <b>'+overdue.length+' '+FT('人','người')+' · '+fmtVND(overdueAmt)+' VND</b>');
+    di.innerHTML = '<div class="ih">\u25CF '+FT('实时洞察 · 自动分析','Thong tin tu dong phan tich')+'</div><ul>'+
+      ins.map(function(t){ return '<li>'+t+'</li>'; }).join('')+'</ul>';
+  }
 }
 
 /* ============================================================
@@ -6170,7 +6256,11 @@ var BIZ_VI = {
   '本月应收':'Phải thu tháng này', '已收':'Đã thu', '逾期':'Quá hạn', '人':'người',
   '招生漏斗':'Phễu tuyển sinh',
   '线索 → 试听 → 报名 → 在读':'Khách tiềm năng → Học thử → Đăng ký → Đang học',
+  '招生数据驾驶舱':'Bảng điều khiển dữ liệu tuyển sinh', '转化漏斗 · 来源分布':'Phễu chuyển đổi · Phân bổ nguồn', '招生转化漏斗':'Phễu chuyển đổi tuyển sinh',
   '线索来源分布':'Phân bổ nguồn khách', '各渠道占比':'Tỷ lệ theo kênh',
+  '人·获客':'Nguoi·Tim khach', '人·规模':'Nguoi·Quy mo', '钱·应收':'Tien·Phai thu', '钱·风险':'Tien·Rui ro',
+  '关键指标':'Chi so chinh', '本月该收':'Phai thu thang nay', '张单待收':'phieu can thu', '累计线索':'Tong so khach',
+  '▎实时洞察 · 自动分析':'Thong tin tu dong phan tich', '最大来源':'Nguon lon nhat', '本月新入学':'Nhap hoc thang nay',
   /* 线索池 */
   '线索池':'Kho khách tiềm năng', '每一条可能成为学员的线索':'Mọi khách tiềm năng có thể thành học viên',
   '搜索姓名/联系方式…':'Tìm tên / liên hệ…',
