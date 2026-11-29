@@ -430,6 +430,52 @@ select.inp:focus,input.inp:focus{border-color:var(--brand);}
 .pw-busy{position:absolute;inset:0;background:rgba(255,255,255,.85);display:flex;align-items:center;
   justify-content:center;font-size:12px;color:var(--brand);font-weight:700;}
 
+/* ============================================================================
+   宣传中心（2026-11-28）：标签栏 + 视频墙
+   ============================================================================ */
+.pc-tabs{display:flex;gap:8px;margin-bottom:14px;border-bottom:1px solid var(--line);}
+.pc-tab{background:none;border:none;border-bottom:2px solid transparent;padding:8px 14px;
+  font-size:13px;color:var(--ink3);cursor:pointer;font-weight:600;}
+.pc-tab.on{color:var(--brand);border-bottom-color:var(--brand);}
+.pc-panel{display:none;}
+.pc-panel.on{display:block;}
+.vw-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;min-height:80px;}
+.vw-card{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface);
+  transition:transform .15s,border-color .15s;}
+.vw-card:hover{transform:translateY(-2px);border-color:var(--brand);}
+.vw-card video{width:100%;aspect-ratio:9/16;background:#000;display:block;object-fit:cover;}
+.vw-ph{width:100%;aspect-ratio:9/16;display:flex;align-items:center;justify-content:center;
+  background:var(--surface-3);color:var(--ink3);font-size:12px;}
+.vw-meta{padding:9px 10px;}
+.vw-t{font-size:12.5px;font-weight:700;color:var(--ink1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.vw-d{font-size:10.5px;color:var(--ink3);margin-top:3px;}
+.vw-st{display:inline-block;font-size:10px;padding:2px 7px;border-radius:10px;margin-top:5px;
+  background:var(--surface-2);color:var(--ink2);}
+.vw-st.发{background:var(--ok);color:#fff;}
+.vw-st.测{background:var(--warn);color:#fff;}
+.vw-acts{display:flex;gap:6px;padding:0 10px 10px;flex-wrap:wrap;}
+
+/* 分发台（2026-11-28） */
+.ds-head{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px;}
+.ds-head select{flex:1;min-width:200px;}
+.ds-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;}
+.ds-preview{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px;min-height:180px;}
+.ds-media{width:100%;max-height:280px;object-fit:contain;border-radius:8px;background:var(--surface-2);}
+.ds-media-vid{width:100%;aspect-ratio:9/16;max-height:340px;object-fit:contain;border-radius:8px;background:#000;display:block;margin:0 auto;}
+.ds-empty{color:var(--ink3);font-size:12.5px;text-align:center;padding:40px 10px;}
+.ds-copy{background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:12px;
+  font-size:12.5px;line-height:1.7;white-space:pre-wrap;color:var(--ink1);
+  min-height:140px;max-height:320px;overflow:auto;}
+.ds-plat-tabs{display:flex;gap:6px;margin-bottom:8px;}
+.ds-plat{padding:6px 12px;font-size:12px;border:1px solid var(--line);border-radius:16px;
+  background:var(--surface);color:var(--ink2);cursor:pointer;}
+.ds-plat.on{background:var(--brand);color:#fff;border-color:var(--brand);}
+.ds-actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;}
+.ds-note{font-size:11px;color:var(--ink3);margin-top:10px;line-height:1.6;}
+@media (max-width:720px){
+  .ds-body{grid-template-columns:1fr;}
+}
+
 /* 大图弹层 */
 .pmask{position:fixed;inset:0;background:rgba(15,23,42,.55);backdrop-filter:blur(3px);
   display:none;align-items:center;justify-content:center;z-index:9000;padding:20px;}
@@ -449,6 +495,7 @@ select.inp:focus,input.inp:focus{border-color:var(--brand);}
   .pw-grid{grid-template-columns:repeat(2,1fr);}
   .pb{grid-template-columns:1fr;}
   .pb-ai{max-height:none;}
+  .vw-grid{grid-template-columns:1fr;}
 }
 
 /* 教室 · 周几勾选（2026-11-02 · P-91） */
@@ -544,7 +591,7 @@ select.inp:focus,input.inp:focus{border-color:var(--brand);}
     </a>
     <a data-v="assets">
       <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2" width="12" height="12"/><path d="M2 10l3-3 3 3 2-2 4 4"/></svg>
-      宣传素材
+      宣传中心
     </a>
     <a data-v="events">
       <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="12" height="11"/><path d="M2 6h12M5 1v3M11 1v3"/></svg>
@@ -560,10 +607,10 @@ select.inp:focus,input.inp:focus{border-color:var(--brand);}
     </a>
     <!-- ★ 2026-11-23（T11）：宣传视频工作台入口。独立页面，本页侧栏只做跳转。
          ★ 用 data-go 不用 data-v —— 它不是第 13 个「板块」，是独立页，漂移检测器只数 data-v。 -->
-    <a data-go="video" id="navVideo" title="打开独立页「宣传视频工作台」（script/配音/剪接/MP4）">
+    <!-- 第3步隐藏旧入口（video.html 与桥保留留退路）：<a data-go="video" id="navVideo" title="打开独立页「宣传视频工作台」（script/配音/剪接/MP4）">
       <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1.5" y="3" width="13" height="10" rx="1.5"/><path d="M6 6l4 2-4 2z"/></svg>
       宣传视频
-    </a>
+    </a> -->
   </nav>
   <div class="side-foot">
     数据键 <b>zhops.biz.v1</b><br>
@@ -945,46 +992,110 @@ select.inp:focus,input.inp:focus{border-color:var(--brand);}
       </div>
     </div>
 
-    <!-- ====== 宣传素材 ====== -->
-    <!-- ====== 宣传册工作台（P-193 · 2026-11-22）====== -->
+    <!-- ====== 宣传中心（P-193 宣传册工作台 升级 · 2026-11-28 加视频墙）====== -->
+    <!-- ★ 标签：📷 海报墙（原样）/ 🎬 视频墙（新增）。探针认的关键字全部保留。 -->
     <div class="view" data-view="assets">
       <div class="page-h">
-        <h2>宣传册工作台</h2>
-        <p class="desc">收到的存 Input · 我们落地的存 Output</p>
-        <div class="sp"></div>
-        <!-- 手机上只显示上传按钮 -->
-        <button class="btn pri" onclick="pickPoster()">📷 上传截图</button>
+        <h2>宣传中心</h2>
+        <p class="desc">海报 + 视频 · 成果归一处，分发到各平台</p>
       </div>
 
-      <!-- 隐藏的文件选择器：手机点它会弹相册 -->
-      <input type="file" id="poster-file" accept="image/*" multiple
-             style="position:absolute;width:1px;height:1px;opacity:0;overflow:hidden"
-             onchange="onPosterPicked(this)">
+      <!-- 宣传中心标签栏 -->
+      <div class="pc-tabs" id="pc-tabs">
+        <button class="pc-tab on" data-tab="poster" onclick="switchPromoTab('poster')">📷 海报墙</button>
+        <button class="pc-tab" data-tab="video" onclick="switchPromoTab('video')">🎬 视频墙</button>
+        <button class="pc-tab" data-tab="distribute" onclick="switchPromoTab('distribute')">📤 分发台</button>
+      </div>
 
-      <!-- 上传后的状态条 -->
-      <div id="poster-status" class="note" style="display:none"></div>
-
-      <!-- 电脑：两块图墙。手机：只显示上传区 -->
-      <div class="pw-wrap">
-        <!-- Input -->
-        <div class="pw-sec">
-          <div class="pw-h">
-            <b>📥 Input · 收到的</b>
-            <span class="pw-n" id="pw-in-count" data-raw>0</span>
-          </div>
-          <div class="pw-sub">对手的 / 参考的 / 群里看到的</div>
-          <div class="pw-grid" id="pw-input"></div>
+      <!-- ====== 标签一：海报墙（原宣传册工作台）====== -->
+      <div class="pc-panel on" data-panel="poster">
+        <div class="page-h">
+          <h2 style="font-size:16px">宣传册工作台</h2>
+          <p class="desc">收到的存 Input · 我们落地的存 Output</p>
+          <div class="sp"></div>
+          <button class="btn pri" onclick="pickPoster()">📷 上传截图</button>
         </div>
 
-        <!-- Output -->
-        <div class="pw-sec">
-          <div class="pw-h">
-            <b>📤 Output · 我们的</b>
-            <span class="pw-n" id="pw-out-count" data-raw>0</span>
+        <input type="file" id="poster-file" accept="image/*" multiple
+               style="position:absolute;width:1px;height:1px;opacity:0;overflow:hidden"
+               onchange="onPosterPicked(this)">
+        <div id="poster-status" class="note" style="display:none"></div>
+
+        <div class="pw-wrap">
+          <div class="pw-sec">
+            <div class="pw-h">
+              <b>📥 Input · 收到的</b>
+              <span class="pw-n" id="pw-in-count" data-raw>0</span>
+            </div>
+            <div class="pw-sub">对手的 / 参考的 / 群里看到的</div>
+            <div class="pw-grid" id="pw-input"></div>
           </div>
-          <div class="pw-sub">我们自己设计并投放的</div>
-          <div class="pw-grid" id="pw-output"></div>
+          <div class="pw-sec">
+            <div class="pw-h">
+              <b>📤 Output · 我们的</b>
+              <span class="pw-n" id="pw-out-count" data-raw>0</span>
+            </div>
+            <div class="pw-sub">我们自己设计并投放的</div>
+            <div class="pw-grid" id="pw-output"></div>
+          </div>
         </div>
+      </div>
+
+      <!-- ====== 标签二：视频墙（2026-11-28 新增）====== -->
+      <div class="pc-panel" data-panel="video">
+        <div class="page-h">
+          <h2 style="font-size:16px">视频墙</h2>
+          <p class="desc">Pavo 出的片 · 存 Supabase 云端 · 系统只存链接</p>
+          <div class="sp"></div>
+          <button class="btn" onclick="loadVideoCloud()">☁︎ 从云端读</button>
+          <button class="btn pri" onclick="videoForm()">+ 登记视频</button>
+        </div>
+        <div id="video-status" class="note" style="display:none"></div>
+        <div class="vw-grid" id="vw-grid"></div>
+      </div>
+
+      <!-- ====== 标签三：分发台（2026-11-28 新增）====== -->
+      <div class="pc-panel" data-panel="distribute">
+        <div class="page-h">
+          <h2 style="font-size:16px">分发台</h2>
+          <p class="desc">选成果 → 出文案 → 复制/下载 → 你手动贴到各平台</p>
+        </div>
+        <div class="ds-head">
+          <select id="ds-pick" class="inp" onchange="renderDistribute()">
+            <option value="">— 选一条成果 —</option>
+          </select>
+        </div>
+        <div class="ds-body">
+          <div class="ds-preview" id="ds-preview">
+            <div class="ds-empty">先选一条海报或视频</div>
+          </div>
+          <div>
+            <div class="ds-plat-tabs" id="ds-plat-tabs">
+              <button class="ds-plat on" data-plat="zalo" onclick="switchDsPlat('zalo')">Zalo</button>
+              <button class="ds-plat" data-plat="facebook" onclick="switchDsPlat('facebook')">Facebook</button>
+              <button class="ds-plat" data-plat="wechat" onclick="switchDsPlat('wechat')">WeChat</button>
+            </div>
+            <textarea class="ds-copy" id="ds-copy" style="width:100%;box-sizing:border-box;font-family:inherit" spellcheck="false">选成果后，这里自动出对应平台的文案。</textarea>
+            <div class="ds-actions">
+              <button class="btn pri" onclick="copyDsText()">📋 复制文案</button>
+              <button class="btn" onclick="downloadDs()">⬇ 下载素材</button>
+            </div>
+            <div id="ds-status" class="note" style="display:none"></div>
+            <div class="ds-note">
+              系统不会自动发帖——各平台要账号授权（有的收费），踩"不花钱、不擅自上云"的线。<br>
+              文案是本地模板生成，可随时改；复制/下载后由你手动贴。发布仍你手点。
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 视频登记/编辑弹层 -->
+    <div class="pmask" id="vmask" onclick="if(event.target===this)closeVideoForm()">
+      <div class="pbox" style="width:min(520px,100%)">
+        <div class="ph"><span id="vform-title">登记视频</span><span style="flex:1"></span>
+          <button class="btn" onclick="closeVideoForm()">✕</button></div>
+        <div class="pb" id="vform-body"></div>
       </div>
     </div>
 
@@ -1139,7 +1250,7 @@ var KEY = 'zhops.biz.v1';
 /* ★ 2026-11-13（P-???）：本机最新落盘时间戳（ms），挂在 window 上让 module 也能读到。
    applyRemote() 用它做旧云覆盖保护闸——云端比它还旧就忽略，防自动订阅把新本地数据盖回去。 */
 window.__BIZ_LOCAL_SAVE_AT__ = 0;
-var S = { leads:[], students:[], studentsDeleted:[], billing:[], research:[], campaigns:[], assets:[], events:[], rooms:[], places:[],
+var S = { leads:[], students:[], studentsDeleted:[], billing:[], billPayments:[], wallets:[], consumptions:[], research:[], campaigns:[], assets:[], videos:[], events:[], rooms:[], places:[],
   /* ★ 2026-11-05（P-103 ④）：场地使用记录 / 已提交请款单 / 每条使用记录的请款金额（手填） */
   usage:[], placeVouchers:[], usageAmt:{},
   /* ★ 2026-11-19（L-09）：月租应付单（本地留档；状态由云端回读覆盖） */
@@ -1148,7 +1259,7 @@ var S = { leads:[], students:[], studentsDeleted:[], billing:[], research:[], ca
   adVouchers:[],
   /* ★ 2026-11-21（P-190）：对手档案（人看+系统记） */
   competitors:[],
-  seq:{lead:1,stu:1,bill:1,res:1,cmp:1,ast:1,evt:1,room:1,place:1,comp:1} };
+  seq:{lead:1,stu:1,bill:1,res:1,cmp:1,ast:1,evt:1,room:1,place:1,comp:1,wal:1,con:1} };
 
 /* ============================================================
    云端通道（2026-11-02 · P-96）
@@ -1397,14 +1508,14 @@ function normalizeBiz(o){
   /* 至少要有学员数组才算「像一份业务部数据」，否则当它坏了 */
   if (!Array.isArray(o.students)) return null;
   var d = {
-    leads:[], students:[], studentsDeleted:[], billing:[], billPayments:[], research:[],
-    campaigns:[], assets:[], events:[], rooms:[], places:[],
+    leads:[], students:[], studentsDeleted:[], billing:[], billPayments:[], wallets:[], consumptions:[], research:[],
+    campaigns:[], assets:[], videos:[], events:[], rooms:[], places:[],
     usage:[], placeVouchers:[], usageAmt:{},
   /* ★ 2026-11-19（L-09）：月租应付单（本地留档；状态由云端回读覆盖） */
   rentVouchers:[],
   adVouchers:[],
     competitors:[],
-    seq:{lead:1,stu:1,bill:1,res:1,cmp:1,ast:1,evt:1,room:1,place:1,comp:1},
+    seq:{lead:1,stu:1,bill:1,res:1,cmp:1,ast:1,evt:1,room:1,place:1,comp:1,wal:1,con:1},
   };
   /* ★ 先把来料整份抄过来（含以后可能新增、这里还不认识的字段），
      再用默认值补「缺的」—— 顺序反了就会把未知字段吞掉（P-133 探针抓到的）。 */
@@ -1415,9 +1526,15 @@ function normalizeBiz(o){
   if (!Array.isArray(d.studentsDeleted)) d.studentsDeleted = [];
   if (!Array.isArray(d.billing)) d.billing = [];
   if (!Array.isArray(d.billPayments)) d.billPayments = [];
+  /* ★ 2026-11-29 收费重构：预存钱包 + 扣课流水 */
+  if (!Array.isArray(d.wallets)) d.wallets = [];
+  if (!Array.isArray(d.consumptions)) d.consumptions = [];
   if (!Array.isArray(d.research)) d.research = [];
   if (!Array.isArray(d.campaigns)) d.campaigns = [];
   if (!Array.isArray(d.assets)) d.assets = [];
+  /* ★ 2026-11-28（宣传中心·视频墙）：老存盘/云端回读没有 videos 字段时补空数组，
+     避免「从云端读」时 S.videos.unshift 报 undefined（ Tony 实测抓到的 bug） */
+  if (!Array.isArray(d.videos)) d.videos = [];
   if (!Array.isArray(d.events)) d.events = [];
   if (!Array.isArray(d.rooms)) d.rooms = [];
   if (!Array.isArray(d.places)) d.places = [];
@@ -1427,7 +1544,7 @@ function normalizeBiz(o){
   if (!Array.isArray(d.adVouchers)) d.adVouchers = [];
   if (!d.usageAmt || typeof d.usageAmt !== 'object') d.usageAmt = {};
   if (!d.seq || typeof d.seq !== 'object') d.seq = {};
-  ['lead','stu','bill','res','cmp','ast','evt','room','place'].forEach(function(x){
+  ['lead','stu','bill','res','cmp','ast','evt','room','place','vid','wal','con'].forEach(function(x){
     if (!d.seq[x]) d.seq[x] = 1;
   });
   /* ★ P-154：读盘 / 恢复 / 探针造数都走同一处，把 billing.paid 对齐到收款流水。
@@ -1491,6 +1608,76 @@ function syncBillPayments(d){
     }, 0);
   });
   return d;
+}
+
+
+/* ============================================================
+   ★ 2026-11-29 预存扣费钱包（Tony 拍板）
+   ------------------------------------------------------------
+   红线：充值那天算一次收入（进 billPayments → billing.paid）；
+         每次上课扣节只是消耗，写 consumptions，绝不进 billPayments，
+         否则同一笔钱在账上翻倍。请假 / 缺席不扣（Tony 2026-11-29 定）。
+   钱包：{ id, sid, bid, balance, lessonsTotal, lessonsUsed, created }
+   ============================================================ */
+function walletOf(sid){
+  return (S.wallets||[]).find(function(w){ return w && w.sid === sid; });
+}
+function walletRemainLessons(w){
+  if(!w) return 0;
+  return Math.max(0, (Number(w.lessonsTotal)||0) - (Number(w.lessonsUsed)||0));
+}
+function nextWalletId(){
+  var max = 0;
+  (S.wallets||[]).forEach(function(w){
+    var mm = /^W-(\d+)$/.exec((w && w.id) || '');
+    if(mm) max = Math.max(max, Number(mm[1]));
+  });
+  return 'W-' + String(max+1).padStart(3,'0');
+}
+function nextConsumptionId(){
+  var max = 0;
+  (S.consumptions||[]).forEach(function(c){
+    var mm = /^C-(\d+)$/.exec((c && c.id) || '');
+    if(mm) max = Math.max(max, Number(mm[1]));
+  });
+  return 'C-' + String(max+1).padStart(3,'0');
+}
+/* 充值：钱进 billPayments（算收入），钱包余额 + 节数增加。返回钱包。 */
+function rechargeWallet(sid, amount, bid, date, method, note){
+  if(!Array.isArray(S.wallets)) S.wallets = [];
+  var w = walletOf(sid);
+  if(!w){
+    w = { id: nextWalletId(), sid: sid, bid: bid||'', balance: 0,
+          lessonsTotal: 0, lessonsUsed: 0, created: date || todayStr() };
+    S.wallets.push(w);
+  }
+  var amt = Number(amount)||0;
+  w.balance = (Number(w.balance)||0) + amt;
+  w.lessonsTotal = (Number(w.lessonsTotal)||0) + Math.round(amt / LESSON_PRICE);
+  if(bid) w.bid = bid;
+  (S.consumptions||[]).push({ id: nextConsumptionId(), sid: sid, bid: bid||'',
+    date: date || todayStr(), lessons: 0, amount: amt, reason: '充值', note: note||'', kind:'recharge' });
+  return w;
+}
+/* 扣课：上课 n 节才扣；请假 / 缺席传 n=0，只记一条不扣的流水，账透明。
+   返回本次实际扣的节数。 */
+function consumeLesson(sid, n, reason, note, date){
+  var w = walletOf(sid);
+  var cnt = Math.max(0, Number(n)||0);
+  if(!w) return 0;
+  var avail = walletRemainLessons(w);
+  var used = Math.min(cnt, avail);            /* 不够扣就扣到 0，绝不透支成负数 */
+  w.lessonsUsed = (Number(w.lessonsUsed)||0) + used;
+  w.balance = Math.max(0, (Number(w.balance)||0) - used * LESSON_PRICE);
+  (S.consumptions||[]).push({ id: nextConsumptionId(), sid: sid, bid: w.bid||'',
+    date: date || todayStr(), lessons: used, amount: -used*LESSON_PRICE,
+    reason: reason||'上课', note: note||'', kind: used>0?'use':'free' });
+  return used;
+}
+/* 某学生的扣课流水（含充值记录），按日期排序 */
+function consumptionsOf(sid){
+  return (S.consumptions||[]).filter(function(c){ return c && c.sid === sid; })
+    .slice().sort(function(a,b){ return String(a.date||'').localeCompare(String(b.date||'')); });
 }
 
 /* 备份状态小字（跟 bizCld 那颗分开，别让「推给主端」和「备份」混一句） */
@@ -1580,20 +1767,20 @@ var SRC_COLORS = {
   'Wechat':'#07c160','讲座会':'#b45309','其他':'#8aa3b5'
 };
 
-/* ---- 课程包参考价（VND） ---- */
-/* ★ 2026-11-22（T2 / P-209）：课程包加 lessons（课时数）。
-   为什么要加：按实到计费必须知道「这包包含多少课时」才能算出单价
-   （整包价 ÷ 课时数 = 每节多少钱）。原来课时数只写在名字字符串里，
-   程序取不到 —— 名字是给人看的，字段才是给程序用的。
-   ★ Tony 2026-11-22 定：先只设 HSK1，HSK2/HSK3 以后再说。
-     lessons 为 0 或未设 = 还没配课时数，这类包不走按实到计费（回落到整包价）。 */
+/* ---- 价格表（VND）· ★ Tony 2026-11-29 重构：以价格为主，HSK 做筛选标签 ---- */
+/* ★ Tony 2026-11-29 拍板（收费重构）：
+   - 卸掉旧 HSK1/2/3 写死定价（8M/9M/10M）。价格是主角，HSK1/2/3 只做筛选标签。
+   - 1 节 = 1.5 小时。线下开班 300,000/节；学期包 6,000,000/3个月。
+   - 一对一、线上学生留空位（price=0 = 待定价，Tony 后面再定）。
+   - hsk 数组 = 这个价格产品可标注的级别，Tony 自己按价格定位再筛 HSK。
+   - lessons = 名义节数（学期包按次数扣：上课扣、请假/缺席不扣）。
+   - mode: offline 线下 / online 线上 / both 通用。 */
 var PACKAGES = [
-  { id:'hsk1', name:'HSK1 完整（60课时）', price:8000000, lessons:60 },
-  { id:'hsk2', name:'HSK2 完整（60课时）', price:9000000, lessons:0 },
-  { id:'hsk3', name:'HSK3 备考包（含考试费）', price:10000000, lessons:0 },
-  { id:'trial', name:'试听课', price:0, lessons:0 },
-  { id:'vip1', name:'一对一（每小时）', price:350000, lessons:0 },
-  { id:'small', name:'小班（每课时）', price:280000, lessons:0 }
+  { id:'offline',  name:'线下开班（1节1.5h）', price:300000,  unit:'节',  lessons:1,  mode:'offline', hsk:['HSK1','HSK2','HSK3'] },
+  { id:'semester', name:'学期包（3个月）',     price:6000000, unit:'学期', lessons:20, mode:'offline', hsk:['HSK1','HSK2','HSK3'] },
+  { id:'vip1',     name:'一对一（1节·待定价）', price:0,       unit:'节',  lessons:0,  mode:'offline', hsk:[] },
+  { id:'online',   name:'线上学生（1节·待定价）', price:0,     unit:'节',  lessons:0,  mode:'online',  hsk:[] },
+  { id:'trial',    name:'试听课',              price:0,       unit:'次',  lessons:0,  mode:'both',    hsk:[] }
 ];
 
 /* ============================================================================
@@ -1665,6 +1852,10 @@ function pkgUnitPrice(id, priceOverride){
   return total > 0 ? Math.round(total / n) : 0;
 }
 
+/* ★ 2026-11-29：预存扣费单价 —— 1 节 = 1.5h = 300,000 VND（线下开班价）。
+   充值金额按此换算节数；每次上课扣 1 节 = 300,000。 */
+var LESSON_PRICE = 300000;
+
 /* ---- 初始化 ---- */
 function load(){
   try{ var raw = localStorage.getItem(KEY); if(raw){ S = JSON.parse(raw); } }catch(e){}
@@ -1680,6 +1871,34 @@ function load(){
   if(!Array.isArray(S.rooms)) S.rooms = [];
   /* ★ 2026-11-05（P-103 ③）：老存盘没有「场地」集合，补空数组，别让渲染炸 */
   if(!Array.isArray(S.places)) S.places = [];
+  /* ★ 2026-11-28（宣传中心·视频墙）：老存盘没有视频集合，补空数组，别让渲染炸 */
+  if(!Array.isArray(S.videos)) S.videos = [];
+  /* ★ 2026-11-29 收费重构：预存钱包 + 扣课流水 */
+  if(!Array.isArray(S.wallets)) S.wallets = [];
+  if(!Array.isArray(S.consumptions)) S.consumptions = [];
+  if(!Array.isArray(S.billPayments)) S.billPayments = [];
+  /* ★ 2026-11-29 一次性升级：旧演示数据（无 __feeV2 标记）→ 换成新价格体系。
+     Tony 确认现有只是演示数据（st1~st20 + B-001），可放心替换。
+     有标记的不动 —— 保护将来录入的真实数据。 */
+  if (S.__feeV2 !== true) {
+    seed();
+    S.__feeV2 = true;
+  }
+  /* ★ 2026-11-29 Tony 验收追加：把 st1 那张我预填的 B-001（学期包 6M）改成空挡。
+     只清「精确匹配演示特征」的 B-001（连它的演示流水），Tony 改过价的真实单不碰；一次生效、幂等。
+     seed() 里也已不再预置 B-001/P-001 —— 这迁移是给浏览器里已存过的旧数据用的。 */
+  if (S.__feeV2BlankB001 !== true) {
+    if (Array.isArray(S.billing)) {
+      S.billing = S.billing.filter(function(b){
+        return !(b.id === 'B-001' && b.sname === 'Nguyễn Văn A' && b.total === 6000000);
+      });
+    }
+    if (Array.isArray(S.billPayments)) {
+      S.billPayments = S.billPayments.filter(function(p){ return p.bid !== 'B-001'; });
+    }
+    S.__feeV2BlankB001 = true;
+    save();
+  }
   if(!S.seq) S.seq = {};
   if(!S.seq.place) S.seq.place = 1;
   /* ★ 2026-11-05（P-103 ④）：老存盘没有这三个集合，补空值，别让渲染炸 */
@@ -1716,31 +1935,40 @@ function seed(){
   ];
   S.students = [
     /* ★ 2026-11-02（P-93）：编号统一成主端的 st 格式 —— 两边对得上，出勤才算得出来 */
-    { id:'st1', name:'Nguyễn Văn A', type:'学生', source:'Zalo', refBy:'', contact:'0901234567', level:'HSK1', enrollDate:'2026-10-16', pkg:'hsk1', paid:10000000, status:'在读', mode:'offline', preferRoom:'' },
-    { id:'st2', name:'Cheong', type:'学生', source:'朋友介绍', refBy:'', contact:'', level:'HSK1', enrollDate:'2026-10-17', pkg:'hsk1', paid:3000000, status:'在读', mode:'offline', preferRoom:'' },
-    { id:'st3', name:'Tu', type:'学生', source:'Facebook', refBy:'', contact:'090987654', level:'HSK1', enrollDate:'2026-10-18', pkg:'hsk1', paid:3000000, status:'在读', mode:'offline', preferRoom:'' },
-    { id:'st4', name:'tom', type:'学生', source:'TikTok', refBy:'', contact:'09876543', level:'HSK1', enrollDate:'2026-10-19', pkg:'hsk1', paid:3000000, status:'在读', mode:'offline', preferRoom:'' },
-    { id:'st5', name:'Tuyen', type:'学生', source:'讲座会', refBy:'', contact:'', level:'HSK1', enrollDate:'2026-10-20', pkg:'hsk1', paid:3000000, status:'在读', mode:'offline', preferRoom:'' },
-    { id:'st6', name:'Nguyen minh', type:'学生', source:'Wechat', refBy:'', contact:'09887878', level:'HSK1', enrollDate:'2026-10-21', pkg:'hsk1', paid:3000000, status:'在读', mode:'online', preferRoom:'' },
-    { id:'st7', name:'Tran', type:'白领', source:'TikTok', refBy:'', contact:'', level:'HSK1', enrollDate:'2026-10-22', pkg:'hsk1', paid:3000000, status:'在读', mode:'online', preferRoom:'' },
-    { id:'st8', name:'Tuan', type:'白领', source:'Zalo', refBy:'', contact:'898765443', level:'HSK1', enrollDate:'2026-10-23', pkg:'hsk1', paid:3000000, status:'在读', mode:'offline', preferRoom:'' },
-    { id:'st9', name:'Tri', type:'学生', source:'Facebook', refBy:'', contact:'90987654', level:'HSK1', enrollDate:'2026-10-24', pkg:'hsk1', paid:3000000, status:'在读', mode:'offline', preferRoom:'' },
-    { id:'st10', name:'Quan', type:'白领', source:'Wechat', refBy:'', contact:'890765432', level:'HSK1', enrollDate:'2026-10-25', pkg:'hsk1', paid:3000000, status:'在读', mode:'offline', preferRoom:'' },
-    { id:'st11', name:'Thang', type:'白领', source:'Zalo', refBy:'', contact:'980765678', level:'HSK1', enrollDate:'2026-10-26', pkg:'hsk1', paid:3000000, status:'在读', mode:'offline', preferRoom:'' },
-    { id:'st12', name:'Phuong', type:'白领', source:'Zalo', refBy:'', contact:'890876543', level:'HSK1', enrollDate:'2026-10-27', pkg:'hsk1', paid:3000000, status:'在读', mode:'online', preferRoom:'' },
+    { id:'st1', name:'Nguyễn Văn A', type:'学生', source:'Zalo', refBy:'', contact:'0901234567', level:'HSK1', enrollDate:'2026-10-16', pkg:'offline', paid:10000000, status:'在读', mode:'offline', preferRoom:'' },
+    { id:'st2', name:'Cheong', type:'学生', source:'朋友介绍', refBy:'', contact:'', level:'HSK1', enrollDate:'2026-10-17', pkg:'offline', paid:3000000, status:'在读', mode:'offline', preferRoom:'' },
+    { id:'st3', name:'Tu', type:'学生', source:'Facebook', refBy:'', contact:'090987654', level:'HSK1', enrollDate:'2026-10-18', pkg:'offline', paid:3000000, status:'在读', mode:'offline', preferRoom:'' },
+    { id:'st4', name:'tom', type:'学生', source:'TikTok', refBy:'', contact:'09876543', level:'HSK1', enrollDate:'2026-10-19', pkg:'offline', paid:3000000, status:'在读', mode:'offline', preferRoom:'' },
+    { id:'st5', name:'Tuyen', type:'学生', source:'讲座会', refBy:'', contact:'', level:'HSK1', enrollDate:'2026-10-20', pkg:'offline', paid:3000000, status:'在读', mode:'offline', preferRoom:'' },
+    { id:'st6', name:'Nguyen minh', type:'学生', source:'Wechat', refBy:'', contact:'09887878', level:'HSK1', enrollDate:'2026-10-21', pkg:'offline', paid:3000000, status:'在读', mode:'online', preferRoom:'' },
+    { id:'st7', name:'Tran', type:'白领', source:'TikTok', refBy:'', contact:'', level:'HSK1', enrollDate:'2026-10-22', pkg:'offline', paid:3000000, status:'在读', mode:'online', preferRoom:'' },
+    { id:'st8', name:'Tuan', type:'白领', source:'Zalo', refBy:'', contact:'898765443', level:'HSK1', enrollDate:'2026-10-23', pkg:'offline', paid:3000000, status:'在读', mode:'offline', preferRoom:'' },
+    { id:'st9', name:'Tri', type:'学生', source:'Facebook', refBy:'', contact:'90987654', level:'HSK1', enrollDate:'2026-10-24', pkg:'offline', paid:3000000, status:'在读', mode:'offline', preferRoom:'' },
+    { id:'st10', name:'Quan', type:'白领', source:'Wechat', refBy:'', contact:'890765432', level:'HSK1', enrollDate:'2026-10-25', pkg:'offline', paid:3000000, status:'在读', mode:'offline', preferRoom:'' },
+    { id:'st11', name:'Thang', type:'白领', source:'Zalo', refBy:'', contact:'980765678', level:'HSK1', enrollDate:'2026-10-26', pkg:'offline', paid:3000000, status:'在读', mode:'offline', preferRoom:'' },
+    { id:'st12', name:'Phuong', type:'白领', source:'Zalo', refBy:'', contact:'890876543', level:'HSK1', enrollDate:'2026-10-27', pkg:'offline', paid:3000000, status:'在读', mode:'online', preferRoom:'' },
     /* ★ 2026-11-12 新增 8 位：4线下 + 4线上，统一 HSK1 完整包、已缴 3,000,000 */
-    { id:'st13', name:'阮文南', type:'学生', source:'Zalo', refBy:'', contact:'0912345678', level:'HSK1', enrollDate:'2026-11-13', pkg:'hsk1', paid:3000000, status:'在读', mode:'offline', preferRoom:'' },
-    { id:'st14', name:'陈氏兰', type:'白领', source:'朋友介绍', refBy:'', contact:'0923456789', level:'HSK1', enrollDate:'2026-11-13', pkg:'hsk1', paid:3000000, status:'在读', mode:'offline', preferRoom:'' },
-    { id:'st15', name:'黎明勇', type:'学生', source:'Facebook', refBy:'', contact:'0934567890', level:'HSK1', enrollDate:'2026-11-14', pkg:'hsk1', paid:3000000, status:'在读', mode:'offline', preferRoom:'' },
-    { id:'st16', name:'范氏花', type:'白领', source:'TikTok', refBy:'', contact:'0945678901', level:'HSK1', enrollDate:'2026-11-14', pkg:'hsk1', paid:3000000, status:'在读', mode:'offline', preferRoom:'' },
-    { id:'st17', name:'武文上', type:'学生', source:'Wechat', refBy:'', contact:'0956789012', level:'HSK1', enrollDate:'2026-11-15', pkg:'hsk1', paid:3000000, status:'在读', mode:'online', preferRoom:'' },
-    { id:'st18', name:'邓氏春', type:'白领', source:'讲座会', refBy:'', contact:'0967890123', level:'HSK1', enrollDate:'2026-11-15', pkg:'hsk1', paid:3000000, status:'在读', mode:'online', preferRoom:'' },
-    { id:'st19', name:'胡文安', type:'学生', source:'Zalo', refBy:'', contact:'0978901234', level:'HSK1', enrollDate:'2026-11-16', pkg:'hsk1', paid:3000000, status:'在读', mode:'online', preferRoom:'' },
-    { id:'st20', name:'吴氏平', type:'白领', source:'朋友介绍', refBy:'', contact:'0989012345', level:'HSK1', enrollDate:'2026-11-16', pkg:'hsk1', paid:3000000, status:'在读', mode:'online', preferRoom:'' },
+    { id:'st13', name:'阮文南', type:'学生', source:'Zalo', refBy:'', contact:'0912345678', level:'HSK1', enrollDate:'2026-11-13', pkg:'offline', paid:3000000, status:'在读', mode:'offline', preferRoom:'' },
+    { id:'st14', name:'陈氏兰', type:'白领', source:'朋友介绍', refBy:'', contact:'0923456789', level:'HSK1', enrollDate:'2026-11-13', pkg:'offline', paid:3000000, status:'在读', mode:'offline', preferRoom:'' },
+    { id:'st15', name:'黎明勇', type:'学生', source:'Facebook', refBy:'', contact:'0934567890', level:'HSK1', enrollDate:'2026-11-14', pkg:'offline', paid:3000000, status:'在读', mode:'offline', preferRoom:'' },
+    { id:'st16', name:'范氏花', type:'白领', source:'TikTok', refBy:'', contact:'0945678901', level:'HSK1', enrollDate:'2026-11-14', pkg:'offline', paid:3000000, status:'在读', mode:'offline', preferRoom:'' },
+    { id:'st17', name:'武文上', type:'学生', source:'Wechat', refBy:'', contact:'0956789012', level:'HSK1', enrollDate:'2026-11-15', pkg:'offline', paid:3000000, status:'在读', mode:'online', preferRoom:'' },
+    { id:'st18', name:'邓氏春', type:'白领', source:'讲座会', refBy:'', contact:'0967890123', level:'HSK1', enrollDate:'2026-11-15', pkg:'offline', paid:3000000, status:'在读', mode:'online', preferRoom:'' },
+    { id:'st19', name:'胡文安', type:'学生', source:'Zalo', refBy:'', contact:'0978901234', level:'HSK1', enrollDate:'2026-11-16', pkg:'offline', paid:3000000, status:'在读', mode:'online', preferRoom:'' },
+    { id:'st20', name:'吴氏平', type:'白领', source:'朋友介绍', refBy:'', contact:'0989012345', level:'HSK1', enrollDate:'2026-11-16', pkg:'offline', paid:3000000, status:'在读', mode:'online', preferRoom:'' },
   ];
+  /* ★ 2026-11-29 Tony：st1（Nguyễn Văn A）的收费单改为空挡 —— 不预设任何价格，Tony 自己填价格选项。
+     学员档案里原有的「已缴 10,000,000」保留不动，只清掉这张我预填了学期包 6M 的收费单。 */
   S.billing = [
-    { id:'B-001', sid:'st1', sname:'Nguyễn Văn A', pkg:'HSK3 备考包（含考试费）', total:10000000, paid:5000000, method:'分期', plan:'分2期：5M + 5M', dueDate:'2026-12-01', status:'进行中' },
+    { id:'B-002', sid:'st2', sname:'Cheong', pkg:'线下开班（1节1.5h）', chargeType:'single', total:300000, paid:0, method:'现金', plan:'', dueDate:'', status:'进行中' },
   ];
+  /* ★ 2026-11-29：演示预存钱包 + 扣课流水 */
+  S.wallets = [
+    { id:'W-001', sid:'st3', balance:6000000, lessonsTotal:20, lessonsUsed:0, created:'2026-11-29' }
+  ];
+  S.consumptions = [];
+  /* ★ 2026-11-29 Tony：B-001 收费单已清空（空挡待 Tony 自填），对应的演示首期流水一并按空挡处理。 */
+  S.billPayments = [];
   S.research = [
     { id:'R-001', topic:'越南 HSK 考生画像', content:'2025 年越南 HSK 考生 14.6 万，全球第一。主力为大学生和年轻白领，目标进中资企业。', data:'14.6 万考生 / 薪资溢价 10-40%', source:'人民日报 / 国侨办', date:'2026-10-01', tags:'趋势,客户画像' },
     { id:'R-002', topic:'中文岗薪资分析', content:'通用中文岗月薪 1200-1800 万 VND；技术中文岗 1800-4200 万 VND。懂中文比不懂薪资高 10-40%。', data:'1200-4200 万 VND', source:'脉脉 / 中越联合声明', date:'2026-10-05', tags:'定价,竞品' },
@@ -1756,7 +1984,7 @@ function seed(){
   S.events = [
     { id:'E-001', name:'免费中文体验课', type:'线下体验课', date:'2026-10-28', loc:'胡志明市 District 1', reg:25, att:18, conv:4, cost:1500000, note:'到场率 72%，现场转化 22%' },
   ];
-  S.seq = { lead:6, stu:21, bill:2, res:3, cmp:3, ast:3, evt:2 };
+  S.seq = { lead:6, stu:21, bill:3, res:3, cmp:3, ast:3, evt:2, wal:2, con:1 };
   save();
 }
 
@@ -1764,7 +1992,7 @@ function seed(){
 function nav(v){
   document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on', a.dataset.v===v));
   document.querySelectorAll('.view').forEach(el=>el.classList.toggle('on', el.dataset.view===v));
-  var titles = { overview:'业务总览', leads:'线索池', students:'学员档案', billing:'学生收费', research:'市场调查', campaigns:'投放记录', report:'经营报告', assets:'宣传素材', events:'讲座活动', rooms:'教室', 'deleted-students':'已删除学员' };
+  var titles = { overview:'业务总览', leads:'线索池', students:'学员档案', billing:'学生收费', research:'市场调查', campaigns:'投放记录', report:'经营报告', assets:'宣传中心', events:'讲座活动', rooms:'教室', 'deleted-students':'已删除学员' };
   document.getElementById('crumb-sub').textContent = titles[v]||'';
   render(v);
 }
@@ -1780,7 +2008,7 @@ function render(v){
   if(v==='competitors'){ renderCompetitors(); }
   if(v==='report') renderReport();
   if(v==='campaigns') renderCampaigns();
-  if(v==='assets') renderAssets();
+  if(v==='assets'){ renderAssets(); renderVideos(); }
   if(v==='events') renderEvents();
   if(v==='rooms') renderRooms();
   if(v==='deleted-students') renderDeletedStudents();
@@ -2165,6 +2393,58 @@ function stuStdFeeFrom(s){
   return (s.stdFee != null && s.stdFee !== '') ? 'manual' : 'pkg';
 }
 
+
+/* ★ 2026-11-29：扣费流水单（学生能看懂还剩多少）+ 上课扣节登记 */
+function openConsumptionDrawer(sid){
+  var w = walletOf(sid);
+  var stu = (S.students||[]).find(function(s){ return s.id === sid; });
+  var name = stu ? stu.name : sid;
+  var head = '<div class="sm" style="color:var(--ink3);margin:0 0 12px">'+
+    '<span>'+FEE_T('学员','Học viên')+'</span> <span data-raw>'+esc(name)+'</span>'+
+    (w ? ' · <span>'+FEE_T('剩余','Còn lại')+'</span> <span data-raw>'+walletRemainLessons(w)+'</span> <span>'+FEE_T('节','tiết')+' / </span><span data-raw>'+fmtVND(w.balance)+'</span> <span>VND</span>' : '')+'</div>';
+  var rows = consumptionsOf(sid);
+  var list = '';
+  if(!rows.length){
+    list = '<div class="sm" style="color:var(--ink3)">'+FEE_T('还没有流水。','Chưa có giao dịch nào.')+'</div>';
+  } else {
+    list = '<div style="font-size:12.5px">';
+    rows.forEach(function(c){
+      var isUse = (Number(c.lessons)||0) > 0;
+      /* 流水原因中英对照（数据里存中文 reason，学生端按界面语言翻译） */
+      var reasonVi = { '上课':'Đi học', '请假':'Nghỉ phép', '请假/缺席':'Nghỉ phép / Vắng mặt',
+                       '缺席':'Vắng mặt', '充值':'Nạp tiền', '开单预存':'Nạp tiền khi mở đơn' };
+      var rText = FEE_T(c.reason||'', reasonVi[c.reason] || c.reason || '');
+      list += '<div style="display:flex;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)">'+
+        '<span data-raw>'+esc(c.date||'—')+'</span>'+
+        '<span style="flex:1">'+esc(rText)+(c.note?' · '+esc(c.note):'')+'</span>'+
+        '<span data-raw style="color:'+(isUse?'var(--bad,#b91c1c)':'var(--ok,#0e7490)')+'">'+
+          (isUse ? '-'+c.lessons+' '+FEE_T('节','tiết')+' / -'+fmtVND(Math.abs(c.amount)) : '+'+fmtVND(c.amount))+'</span>'+
+        '</div>';
+    });
+    list += '</div>';
+  }
+  var form = '<div class="sm" style="color:var(--ink3);margin:14px 0 8px">'+FEE_T('登记一次上课（请假 / 缺席选 0，不扣节）','Ghi nhận một buổi học (nghỉ phép / vắng mặt chọn 0, không trừ)')+'</div>'+
+    '<div class="fld-row"><div class="fld"><label>'+FEE_T('日期','Ngày')+'</label><input type="date" id="f-con-date" value="'+todayStr()+'"></div>'+
+    '<div class="fld"><label>'+FEE_T('扣几节','Trừ mấy tiết')+'</label><select id="f-con-n"><option value="1">1 '+FEE_T('节（上课）','tiết (đi học)')+'</option><option value="0">0 '+FEE_T('节（请假 / 缺席，不扣）','tiết (nghỉ phép / vắng mặt, không trừ)')+'</option><option value="2">2 '+FEE_T('节','tiết')+'</option></select></div></div>'+
+    '<div class="fld"><label>'+FEE_T('备注','Ghi chú')+'</label><input id="f-con-note" placeholder="'+FEE_T('选填：这天上什么课','Tùy chọn: hôm nay học gì')+'"></div>'+
+    '<div style="display:flex;gap:10px;margin-top:16px">'+
+      '<button class="btn pri" onclick="saveConsumption(\''+esc(sid)+'\')">'+FEE_T('登记扣课','Ghi nhận trừ tiết')+'</button>'+
+      '<button class="btn ghost" onclick="closeDrawer()">'+FEE_T('关闭','Đóng')+'</button>'+
+    '</div>';
+  openDrawer(FEE_T('扣费流水单','Lịch sử trừ tiết')+' · '+name, head + list + form);
+}
+function saveConsumption(sid){
+  var n = Number(val('f-con-n'))||0;
+  var note = val('f-con-note');
+  var date = val('f-con-date') || todayStr();
+  var used = consumeLesson(sid, n, n>0?'上课':'请假/缺席', note, date);
+  save(); closeDrawer();
+  if(typeof render === 'function') render('students');
+  toast(n>0
+    ? FEE_T('已扣 '+used+' 节（'+fmtVND(used*LESSON_PRICE)+' VND）', 'Đã trừ '+used+' tiết ('+fmtVND(used*LESSON_PRICE)+' VND)')
+    : FEE_T('已记：请假 / 缺席，不扣节', 'Đã ghi: nghỉ phép / vắng mặt, không trừ tiết'));
+}
+
 function stuFeeBlock(s){
   if(!s || !s.id) return '';
   var f = stuFee(s.id);
@@ -2222,10 +2502,26 @@ function stuFeeBlock(s){
     }
   }
 
+  /* ★ 2026-11-29：预存钱包 —— 上课次数 / 剩余节数 / 余额 / 扣费流水单 */
+  var walletLine = '';
+  if (s.id) {
+    var w = walletOf(s.id);
+    if (w) {
+      var left = walletRemainLessons(w);
+      walletLine = '<div style="margin:8px 0;padding:8px 10px;background:var(--surface-2);border-radius:6px">'+
+        '<b>'+FEE_T('预存钱包','Ví nạp sẵn')+'</b><br>'+
+        '<span>'+FEE_T('已上课','Đã học')+'</span> <span data-raw>'+(Number(w.lessonsUsed)||0)+'</span> '+FEE_T('节','tiết')+' · '+
+        '<span>'+FEE_T('剩余','Còn lại')+'</span> <span data-raw>'+left+'</span> '+FEE_T('节','tiết')+'<br>'+
+        '<span>'+FEE_T('余额','Số dư')+'</span> <span data-raw>'+fmtVND(w.balance)+'</span> VND'+
+        '<div style="margin-top:6px"><a class="act" onclick="openConsumptionDrawer(\''+esc(s.id)+'\')">'+FEE_T('扣费流水单','Xem lịch sử trừ')+'</a></div>'+
+        '</div>';
+    }
+  }
   return '<div id="stu-fee" class="sm" style="color:var(--ink3);margin:0 0 12px">'+
     stdLine+
     gapLine+
     attLine+
+    walletLine+
     '<span>收费以收费单为准,学员档案不再另记一份。</span><br>'+
     '<span>名下收费单已缴合计</span> <span data-raw>'+fmtVND(f.got)+'</span> <span>VND</span><br>'+
     '<span>应收</span> <span data-raw>'+fmtVND(f.recv)+'</span> <span>VND</span> · '+
@@ -2455,7 +2751,8 @@ function renderBillingTable(){
       "<td class=\"m\">"+lastPay+"</td>"+
       "<td>"+studentStatusTag(s.status)+"</td>"+
       "<td><a class=\"act\" onclick=\"event.stopPropagation(); addBilling('" + esc(s.id) + "')\">收费</a>"+
-      " <a class=\"act\" onclick=\"event.stopPropagation(); expandBillingRow(this, '" + esc(s.id) + "')\">明细</a></td>"+
+      " <a class=\"act\" onclick=\"event.stopPropagation(); expandBillingRow(this, '" + esc(s.id) + "')\">明细</a>"+
+      " <a class=\"act\" onclick=\"event.stopPropagation(); openConsumptionDrawer('" + esc(s.id) + "')\">扣课</a></td>"+
     "</tr>";
   }).filter(Boolean).join("");
   if(!rows) rows = "<tr><td colspan=\"10\" class=\"empty\">没有匹配的学员。</td></tr>";
@@ -3521,6 +3818,309 @@ function closePoster(){
   document.getElementById('pmask').classList.remove('on');
 }
 
+/* ============================================================================
+   宣传中心 · 视频墙（2026-11-28）
+   ★ S.videos[] 每条 = 一个视频：{id,title,url,path,date,status,src,seq}
+   ★ 文件存 Supabase posters/zhops-video/output/，这里只存 URL（数据库零增长）
+   ★ 用户拍板：云端是视频的「家」；本地桥只在 Mac 开着时能看，不作为家
+   ============================================================================ */
+var VIDEO_CLOUD_PREFIX = 'zhops-video/output/';
+
+/* 标签切换 */
+function switchPromoTab(tab){
+  document.querySelectorAll('#pc-tabs .pc-tab').forEach(function(b){
+    b.classList.toggle('on', b.dataset.tab === tab);
+  });
+  document.querySelectorAll('.pc-panel').forEach(function(p){
+    p.classList.toggle('on', p.dataset.panel === tab);
+  });
+  if (tab === 'video') renderVideos();
+  if (tab === 'distribute') initDistribute();
+}
+
+/* 渲染视频墙 */
+function renderVideos(){
+  var grid = document.getElementById('vw-grid');
+  if (!grid) return;
+  var list = S.videos || [];
+  grid.innerHTML = list.length ? list.map(videoCardHTML).join('') :
+    '<div class="pw-empty">还没有视频。<br>点「☁︎ 从云端读」拉取 Pavo 成品，或「+ 登记视频」手填链接。</div>';
+}
+
+function videoCardHTML(v){
+  var st = v.status || '草稿';
+  var stCls = st === '已发' ? '发' : (st === '测试中' ? '测' : '');
+  var thumb = v.url
+    ? '<video src="'+escCmp(v.url)+'" controls preload="metadata" playsinline></video>'
+    : '<div class="vw-ph">无链接</div>';
+  return '<div class="vw-card">'+ thumb +
+    '<div class="vw-meta">'+
+      '<div class="vw-t">'+escCmp(v.title||'未命名视频')+'</div>'+
+      '<div class="vw-d" data-raw>'+escCmp(v.date||'')+(v.src?' · '+escCmp(v.src):'')+'</div>'+
+      '<span class="vw-st '+stCls+'">'+escCmp(st)+'</span>'+
+    '</div>'+
+    '<div class="vw-acts">'+
+      '<button class="btn" onclick="videoForm(\''+v.id+'\')">编辑</button>'+
+      '<button class="btn" onclick="cycleVideoStatus(\''+v.id+'\')">改状态</button>'+
+      '<button class="btn" onclick="delVideo(\''+v.id+'\')">删除</button>'+
+    '</div></div>';
+}
+
+/* 从 Supabase 云端拉视频列表（公开 key 可列目录），自动登记到 S.videos */
+function loadVideoCloud(){
+  var st = document.getElementById('video-status');
+  function vs(txt, err){
+    if (!st) return;
+    st.style.display = txt ? 'block' : 'none';
+    st.textContent = txt || '';
+    st.style.borderLeft = '3px solid ' + (err ? 'var(--bad)' : 'var(--brand)');
+  }
+  vs('正在从云端读取视频列表…');
+  fetch(SB.url + '/storage/v1/object/list/' + SB.bucket, {
+    method: 'POST',
+    headers: { 'apikey': SB.key, 'Authorization': 'Bearer ' + SB.key, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ prefix: VIDEO_CLOUD_PREFIX, limit: 200, offset: 0 })
+  }).then(function(r){ return r.ok ? r.json() : Promise.reject(new Error('HTTP '+r.status)); })
+    .then(function(rows){
+      var files = (rows||[]).filter(function(x){ return /\.mp4$/i.test(x.name); });
+      var added = 0;
+      files.forEach(function(f){
+        var path = VIDEO_CLOUD_PREFIX + f.name;
+        var exists = (S.videos||[]).some(function(v){ return v.path === path; });
+        if (exists) return;
+        var seq = (S.seq.vid = (S.seq.vid || 1) + 1);
+        S.videos.unshift({
+          id: 'V-' + String(seq).padStart(3,'0'),
+          title: f.name.replace(/\.mp4$/i,'').replace(/^output[-_]/i,''),
+          url: sbPublicUrl(path),
+          path: path,
+          date: new Date().toISOString().slice(0,10),
+          status: '草稿',
+          src: 'Pavo',
+          seq: seq
+        });
+        added++;
+      });
+      if (added) save();
+      renderVideos();
+      vs('✓ 云端读取完成：新增 '+added+' 条'+(files.length-added?'（另有 '+(files.length-added)+' 条已登记）':'')+'。');
+    })
+    .catch(function(e){ vs('✗ 云端读取失败：'+e.message+'（不影响已存视频）', true); });
+}
+
+/* 登记/编辑表单 */
+function videoForm(id){
+  var v = id ? (S.videos||[]).find(function(x){ return x.id === id; }) : null;
+  var title = document.getElementById('vform-title');
+  title.textContent = v ? '编辑视频' : '登记视频';
+  var h = '<div style="display:grid;gap:10px">'+
+    '<label>标题<input id="vf-title" class="inp" style="width:100%" value="'+escCmp(v? v.title:'')+'" placeholder="例：HSK1 招生片"></label>'+
+    '<label>视频URL<input id="vf-url" class="inp" style="width:100%" value="'+escCmp(v? v.url:'')+'" placeholder="https://... .mp4"></label>'+
+    '<label>状态<select id="vf-status" class="inp" style="width:100%">'+
+      ['草稿','测试中','已发','退役'].map(function(s){
+        return '<option'+(v&&v.status===s?' selected':'')+'>'+s+'</option>';
+      }).join('')+'</select></label>'+
+    '<label>来源<input id="vf-src" class="inp" style="width:100%" value="'+escCmp(v? (v.src||''):'Pavo')+'" placeholder="Pavo / 其他"></label>'+
+    '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:6px">'+
+      '<button class="btn" onclick="closeVideoForm()">取消</button>'+
+      '<button class="btn pri" onclick="saveVideo('+(v? "'"+v.id+"'" : 'null')+')">保存</button>'+
+    '</div></div>';
+  document.getElementById('vform-body').innerHTML = h;
+  document.getElementById('vmask').classList.add('on');
+}
+function closeVideoForm(){ document.getElementById('vmask').classList.remove('on'); }
+
+function saveVideo(id){
+  var title = document.getElementById('vf-title').value.trim();
+  var url = document.getElementById('vf-url').value.trim();
+  if (!url){ toast('视频URL不能为空', true); return; }
+  var v = id ? (S.videos||[]).find(function(x){ return x.id === id; }) : null;
+  if (v){
+    v.title = title; v.url = url;
+    v.status = document.getElementById('vf-status').value;
+    v.src = document.getElementById('vf-src').value.trim();
+  } else {
+    var seq = (S.seq.vid = (S.seq.vid || 1) + 1);
+    S.videos.unshift({
+      id: 'V-'+String(seq).padStart(3,'0'), title: title, url: url,
+      date: new Date().toISOString().slice(0,10),
+      status: document.getElementById('vf-status').value,
+      src: document.getElementById('vf-src').value.trim(), seq: seq
+    });
+  }
+  save(); closeVideoForm(); renderVideos();
+}
+
+function cycleVideoStatus(id){
+  var v = (S.videos||[]).find(function(x){ return x.id === id; });
+  if (!v) return;
+  var flow = ['草稿','测试中','已发','退役'];
+  var i = flow.indexOf(v.status||'草稿');
+  v.status = flow[(i+1) % flow.length];
+  save(); renderVideos();
+}
+
+function delVideo(id){
+  if (!confirm('删除这条视频登记？（只删系统记录，不删云端文件）')) return;
+  S.videos = (S.videos||[]).filter(function(x){ return x.id !== id; });
+  save(); renderVideos();
+}
+
+/* ============================================================================
+   宣传中心 · 分发台（2026-11-28）
+   ★ 选成果（海报 Output / 视频）→ 本地模板出文案 → 复制/下载 → 人手动贴
+   ★ 不调付费 API、不自动发帖、不碰 Firebase；文案可编辑，占位符让 Tony 自改
+   ============================================================================ */
+var DS_PLAT = 'zalo';   /* 当前平台 */
+
+/* 结果下拉：海报只列 Output（我们的成品）+ 全部视频 */
+function initDistribute(){
+  var sel = document.getElementById('ds-pick');
+  if (!sel) return;
+  var old = sel.value;
+  var h = '<option value="">— 选一条成果 —</option>';
+  h += '<optgroup label="📷 海报成品">';
+  (S.assets||[]).filter(function(a){ return a.slot === 'output'; }).forEach(function(a){
+    h += '<option value="poster:'+a.id+'">📷 '+(a.title||a.id)+'</option>';
+  });
+  h += '</optgroup><optgroup label="🎬 视频">';
+  (S.videos||[]).forEach(function(v){
+    h += '<option value="video:'+v.id+'">🎬 '+(v.title||v.id)+'</option>';
+  });
+  h += '</optgroup>';
+  sel.innerHTML = h;
+  if (old) sel.value = old;   /* 保留上次选的 */
+  renderDistribute();
+}
+
+function dsSelected(){
+  var sel = document.getElementById('ds-pick');
+  var val = sel ? sel.value : '';
+  if (!val) return null;
+  var p = val.split(':');
+  if (p[0] === 'poster') {
+    var a = (S.assets||[]).find(function(x){ return x.id === p[1]; });
+    return a ? { kind:'poster', data:a, title:a.title||'海报', url:a.url } : null;
+  }
+  if (p[0] === 'video') {
+    var v = (S.videos||[]).find(function(x){ return x.id === p[1]; });
+    return v ? { kind:'video', data:v, title:v.title||'视频', url:v.url } : null;
+  }
+  return null;
+}
+
+function renderDistribute(){
+  var item = dsSelected();
+  var pv = document.getElementById('ds-preview');
+  var cp = document.getElementById('ds-copy');
+  if (!item) {
+    if (pv) pv.innerHTML = '<div class="ds-empty">先选一条海报或视频</div>';
+    if (cp) cp.value = '选成果后，这里自动出对应平台的文案。';
+    return;
+  }
+  if (item.kind === 'video') {
+    if (pv) pv.innerHTML = '<video class="ds-media-vid" src="'+escCmp(item.url)+'" controls playsinline></video>'+
+      '<div style="font-size:12px;margin-top:8px;color:var(--ink2)">🎬 '+escCmp(item.title)+'</div>';
+  } else {
+    if (pv) pv.innerHTML = '<img class="ds-media" src="'+escCmp(item.url)+'" alt="'+escCmp(item.title)+'">'+
+      '<div style="font-size:12px;margin-top:8px;color:var(--ink2)">📷 '+escCmp(item.title)+'</div>';
+  }
+  if (cp) cp.value = dsCopyText();
+}
+
+function switchDsPlat(plat){
+  DS_PLAT = plat;
+  document.querySelectorAll('#ds-plat-tabs .ds-plat').forEach(function(b){
+    b.classList.toggle('on', b.dataset.plat === plat);
+  });
+  renderDistribute();
+}
+
+/* 本地模板出文案（不调 API）。占位符让 Tony 补真实机构名/电话 */
+function dsCopyText(){
+  var item = dsSelected();
+  if (!item) return '选成果后，这里自动出对应平台的文案。';
+  var t = item.title;
+  if (DS_PLAT === 'zalo') {
+    return '【'+t+'】\n'+
+      '想学中文、冲 HSK 的同学看过来 👀\n'+
+      '小班教学 + 越南语辅助，零基础也跟得上。\n'+
+      '现在报名有体验课，名额有限～\n'+
+      '想知道课程 / 学费，直接 Zalo 我 👉 [联系电话]\n'+
+      '\n（文案可改；[联系电话] 请换成真实号码）';
+  }
+  if (DS_PLAT === 'facebook') {
+    return '🎓 '+t+'\n\n'+
+      '中文入门难？发音、声调、汉字不用怕。\n'+
+      '✅ 越南语讲解，听懂才学得会\n'+
+      '✅ HSK 体系化课程，目标清晰\n'+
+      '✅ 小班 + 体验课，先试再决定\n\n'+
+      '👇 评论「HSK」或私信，领取免费体验课\n'+
+      '📩 Inbox: [主页链接]\n\n'+
+      '#学中文 #HSK #越南中文 #中文培训 #胡志明市中文';
+  }
+  /* wechat */
+  return '【'+t+'】\n\n'+
+    '面向越南学员的中文课程正在招生：\n'+
+    '· 课程体系：HSK1–HSK3，分级教学\n'+
+    '· 授课方式：越南语辅助讲解，零基础可入门\n'+
+    '· 班型：小班 / 一对一 / 线上课程\n'+
+    '· 体验课：可先预约试听，再决定是否报名\n\n'+
+    '如需课程大纲与学费详情，欢迎联系：\n'+
+    '微信 / 电话：[联系方式]\n\n'+
+    '（文案可修改后使用）';
+}
+
+function dsStatus(txt, isErr){
+  var el = document.getElementById('ds-status');
+  if (!el) return;
+  if (!txt){ el.style.display='none'; return; }
+  el.style.display='block';
+  el.textContent = txt;
+  el.style.color = isErr ? 'var(--bad)' : 'var(--ink2)';
+}
+
+function copyDsText(){
+  var cp = document.getElementById('ds-copy');
+  if (!cp || !cp.value.trim()){ dsStatus('还没有文案，先选一条成果。', true); return; }
+  try {
+    cp.focus(); cp.select();
+    cp.setSelectionRange(0, 99999);
+    if (document.execCommand('copy')) dsStatus('✓ 已复制文案，去对应平台粘贴即可。');
+    else fallbackCopy(cp.value);
+  } catch(e){ fallbackCopy(cp.value); }
+}
+function fallbackCopy(txt){
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(function(){
+      dsStatus('✓ 已复制文案，去对应平台粘贴即可。');
+    }).catch(function(){ dsStatus('复制失败，请手动选中文案复制。', true); });
+  } else {
+    dsStatus('复制失败，请手动选中文案复制。', true);
+  }
+}
+
+/* 下载素材：跨域用 fetch → blob → ObjectURL → a.click() */
+function downloadDs(){
+  var item = dsSelected();
+  if (!item){ dsStatus('先选一条成果。', true); return; }
+  dsStatus('正在下载…');
+  fetch(item.url).then(function(r){
+    if (!r.ok) throw new Error('HTTP '+r.status);
+    return r.blob();
+  }).then(function(blob){
+    var u = URL.createObjectURL(blob);
+    var ext = item.kind==='video' ? 'mp4' : 'jpg';
+    var name = String(item.title||item.data.id).replace(/[^\w\u4e00-\u9fff-]/g,'_')+'.'+ext;
+    var a = document.createElement('a');
+    a.href = u; a.download = name; document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(u); a.remove(); }, 1000);
+    dsStatus('✓ 已下载：'+name);
+  }).catch(function(e){
+    dsStatus('下载失败（'+e.message+'），可点预览右键另存。', true);
+  });
+}
+
 function movePoster(id, slot){
   var a = (S.assets||[]).find(function(x){ return x.id === id; });
   if (!a) return;
@@ -4173,6 +4773,10 @@ function billingForm(b, stuOpts, fixedSid, seedStu){
     '<div class="fld-row"><div class="fld"><label>总金额（VND）</label><input type="text" inputmode="numeric" id="f-total" value="'+fmtVND(totalVal)+'" onblur="fmtPaidInput(this)" placeholder="如：8,000,000"></div>'+
     '<div class="fld"><label>已缴（VND）'+(b.id?' · 由流水算出':' · 开单时已收')+'</label><input type="text" inputmode="numeric" id="f-paid" value="'+fmtVND(paidVal)+'" '+(b.id?'readonly':'')+' onblur="fmtPaidInput(this)" placeholder="如：1,000,000"></div></div>'+
     '<div class="sm" style="color:var(--ink3);margin:-6px 0 12px">开单以后每一笔收款都在「登记收款」里记流水：日期 / 金额 / 方式 / 备注；已缴由流水自动合计，不在这里改。</div>'+
+    '<div class="fld"><label>收费类型</label><select id="f-chargeType" onchange="chargeTypeHint()">'+
+      '<option value="single"'+((b.chargeType||'single')==='single'?' selected':'')+'>单次付（一次课收一次）</option>'+
+      '<option value="prepay"'+(b.chargeType==='prepay'?' selected':'')+'>预存扣费（先存钱，上课扣节）</option></select></div>'+
+    '<div id="charge-hint" class="sm" style="color:var(--ink3);margin:-6px 0 12px"></div>'+
     '<div class="fld-row"><div class="fld"><label>缴费方式</label><select id="f-method"><option '+(b.method==='第一次交'?'selected':'')+'>第一次交</option><option '+(b.method==='一次性'?'selected':'')+'>一次性</option><option '+(b.method==='分期'?'selected':'')+'>分期</option></select></div>'+
     '<div class="fld"><label>'+(b.id?'下次应收日期':'日期')+'</label><input type="date" id="f-dueDate" value="'+(b.dueDate||(b.id?'':todayStr()))+'"></div></div>'+
     (b.id?'':'<div class="sm" style="color:var(--ink3);margin:-6px 0 12px">这个入口只记第一次缴费和日期;后续收款到学生收费页登记。</div>')+
@@ -4191,6 +4795,15 @@ function autoPrice(){
     document.getElementById('f-total').value = fmtVND(opt.dataset.price);
   }
 }
+/* ★ 2026-11-29：收费类型切换提示 */
+function chargeTypeHint(){
+  var el = document.getElementById('charge-hint');
+  var sel = document.getElementById('f-chargeType');
+  if(!el || !sel) return;
+  el.textContent = sel.value === 'prepay'
+    ? '预存扣费：这笔收款是充值（算一次收入），之后每次上课从余额扣 ' + fmtVND(LESSON_PRICE) + ' VND，请假 / 缺席不扣。'
+    : '单次付：每次上课收一笔，登记收款即算收入。';
+}
 function saveBilling(id){
   var sid = val('f-sid');
   var stu = S.students.find(function(s){return s.id===sid;});
@@ -4204,6 +4817,7 @@ function saveBilling(id){
   var data = {
     sid: sid, sname: stu.name, pkg: pkgObj?pkgObj.name:val('f-pkg'),
     total: total, paid: parseVND(val('f-paid')),
+    chargeType: val('f-chargeType') || 'single',
     method: val('f-method'), plan: val('f-plan'), dueDate: id ? val('f-dueDate') : '', status: val('f-status')
   };
   if(id){
@@ -4217,7 +4831,10 @@ function saveBilling(id){
     data.paid = 0;
     S.billing.unshift(data);
     if(opening > 0) S.billPayments.push({ id: nextPaymentId(), bid: data.id, sid: sid,
-      date: val('f-dueDate') || todayStr(), amount: opening, method: data.method||'一次性', note:'', origin:'opening' });
+      date: val('f-dueDate') || todayStr(), amount: opening, method: data.method||'一次性', note:'',
+      origin: data.chargeType==='prepay' ? 'recharge' : 'opening' });
+    /* 预存单开单时的已收 → 直接建钱包 */
+    if(data.chargeType==='prepay' && opening > 0) rechargeWallet(sid, opening, data.id, val('f-dueDate')||todayStr(), data.method||'一次性', '开单预存');
   }
   syncBillPayments(S);
   save(); closeDrawer(); render('billing');
@@ -4237,6 +4854,8 @@ function recordPayment(id){
   openDrawer('登记收款 · '+b.id, paymentForm(b));
 }
 function paymentForm(b){
+  /* ★ 2026-11-29：预存单的这次收款 = 充值，进钱包 */
+  var isPre = b.chargeType === 'prepay';
   /* 中文标签各自单独成串（整串命中字典），编号 / 姓名 / 金额用 data-raw 护住 */
   return '<div class="sm" style="color:var(--ink3);margin:0 0 12px">'+
       '<span>收费单</span> <span data-raw>'+esc(b.id)+' · '+esc(b.sname||'—')+'</span><br>'+
@@ -4247,7 +4866,8 @@ function paymentForm(b){
     '<div class="fld-row"><div class="fld"><label>收款方式</label><select id="f-pay-method">'+
       ['现金','转账','MoMo','其他'].map(function(t){return '<option>'+t+'</option>';}).join('')+'</select></div>'+
       '<div class="fld"><label>备注</label><input id="f-pay-note" placeholder="选填"></div></div>'+
-    '<div class="sm" style="color:var(--ink3);margin:-6px 0 12px">收过头不拦，系统标「预缴」；待缴不会变负数。</div>'+
+    '<div class="sm" style="color:var(--ink3);margin:-6px 0 12px">'+
+      (isPre ? '这张是预存单：本次收款算充值，进钱包余额；上课时才扣节。' : '收过头不拦，系统标「预缴」；待缴不会变负数。')+'</div>'+
     '<div style="display:flex;gap:10px;margin-top:16px">'+
       '<button class="btn pri" onclick="savePayment(\''+b.id+'\')">登记这笔收款</button>'+
       '<button class="btn ghost" onclick="closeDrawer()">取消</button>'+
@@ -4258,9 +4878,12 @@ function savePayment(bid){
   if(!b){ toast('找不到这张收费单', true); return; }
   var amt = parseVND(val('f-pay-amount'));
   if(amt <= 0){ toast('金额不对', true); return; }
+  var isPre = b.chargeType === 'prepay';
   S.billPayments.push({ id: nextPaymentId(), bid: bid, sid: b.sid||'',
     date: val('f-pay-date') || todayStr(), amount: amt,
-    method: val('f-pay-method') || '其他', note: val('f-pay-note'), origin:'manual' });
+    method: val('f-pay-method') || '其他', note: val('f-pay-note'),
+    origin: isPre ? 'recharge' : 'manual' });
+  if(isPre) rechargeWallet(b.sid, amt, bid, val('f-pay-date')||todayStr(), val('f-pay-method')||'其他', val('f-pay-note'));
   syncBillPayments(S);
   if(b.paid >= b.total){ b.status = '已结清'; }
   save(); closeDrawer(); render('billing');

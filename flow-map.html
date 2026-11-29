@@ -177,7 +177,7 @@ td .mut{color:var(--hint);}
     <div class="layer-lab">第 4 层 · 市场下挂</div>
     <div class="tri">
       <div class="node">投放记录<span class="sub">C-001</span></div>
-      <div class="node">宣传素材<span class="sub">A-001</span></div>
+      <div class="node">宣传中心<span class="sub">A-001</span></div>
       <div class="node">讲座活动<span class="sub">E-001</span></div>
     </div>
     <div class="ext-row">
@@ -375,6 +375,13 @@ td .mut{color:var(--hint);}
     <div style="margin-top:10px">
       <b>AI 只出「设计说明书」，不生成成品图</b>：可灵不支持越南语（官方语言列表只有中/繁中/英/日/韩/西/葡），越南语 6 个声调 + 变音符号 AI 生图必错。人拿说明书去 Canva 排版，文字绝对准确。
     </div>
+    <div style="margin-top:10px;border-top:1px dashed var(--line);padding-top:10px">
+      <b>★ 2026-11-28 升级为「宣传中心」</b>（P-219 / P-220）：原宣传册工作台 + 视频成果归一处，业务部侧栏「宣传素材」改名「宣传中心」，内分三标签：<br>
+      · <b>📷 海报墙</b>：原宣传册 Input/Output，原样保留。<br>
+      · <b>🎬 视频墙</b>：视频「工厂」退休（改用 Pavo AI 一句话出片，自带越南语配音），仓库并进来。视频文件家在 Supabase <code>posters/zhops-video/output/</code>，<code>S.videos[]</code> 只存 URL+标题+状态；<code>loadVideoCloud()</code> 列目录自动登记。侧栏旧「宣传视频」入口已隐藏，<code>video.html</code> 与本地桥保留留退路。<br>
+      · <b>📤 分发台</b>：选成果 → 出三平台文案（Zalo 短口语 / FB 带话题标签 / WeChat 正式）→ 复制/下载 → <b>人手动贴</b>。不调付费 API、不自动发帖（踩授权/收费红线）。<br>
+      数据仍在 <code>zhops.biz.v1</code>（12 板块结构未变，data-go 跳转不算板块）；四闸门 0/4、发布 Tony 手点、不碰 Firebase 不变。
+    </div>
   </div>
 
   <h2 class="section-title">二·B · 老板端 · 监督端（P-177 · 独立板块，不计入 12 条连线）</h2>
@@ -415,7 +422,8 @@ td .mut{color:var(--hint);}
       <tr><td>收费单</td><td><code>S.billing</code></td><td><code>B-001</code> + <code>sid</code></td><td>saveBilling() · S.seq.bill</td></tr>
       <tr><td>市场调查</td><td><code>S.research</code></td><td><code>R-001</code></td><td>saveResearch() · S.seq.res</td></tr>
       <tr><td>投放记录</td><td><code>S.campaigns</code></td><td><code>C-001</code></td><td>saveCampaign() · S.seq.cmp</td></tr>
-      <tr><td>宣传素材</td><td><code>S.assets</code></td><td><code>A-001</code></td><td>saveAsset() · S.seq.ast</td></tr>
+      <tr><td>宣传中心·海报</td><td><code>S.assets</code></td><td><code>A-001</code></td><td>saveAsset() · S.seq.ast</td></tr>
+      <tr><td>宣传中心·视频</td><td><code>S.videos</code></td><td><code>V-001</code></td><td>saveVideo() · 文件在 Supabase posters/zhops-video/output/，只存 URL</td></tr>
       <tr><td>讲座活动</td><td><code>S.events</code></td><td><code>E-001</code></td><td>saveEvent() · S.seq.evt</td></tr>
       <tr><td><b>教室</b></td><td><code>S.rooms</code></td><td><b>手填 <code>code</code></b></td><td><b>Tony 按填的教室名称当代号</b>；saveRoom() 查重 + 存了锁死；系统不生成不预设</td></tr>
       <tr><td>场地</td><td><code>S.places</code></td><td><code>id</code> + <code>rooms[].placeId</code></td><td>savePlace() 一次生成 N 间；租金只挂场地一条，不摊到每间</td></tr>
@@ -485,7 +493,7 @@ td .mut{color:var(--hint);}
     本页<b>只读</b>：不写任何 localStorage、不发网络请求、不碰产品存盘键 —— 双击 file:// 打开与线上打开看到的内容完全一致。<br>
     线色只能由「4 步工序全过 + 总管闸门放行」更改，不许手改。所有编号核自现跑代码，不是设计稿。<br>
     快照 2026-11-23（L-06 转绿 · T6 收口） · 当前 11 绿 / 1 红 / 0 待收口 / 0 灰 · 完成率 92%（剩 L-10 未开）<br>
-    另有两块<b>不在 11 条主链上</b>的独立板块：老板端监督端（P-177）、宣传册研发台（P-193）。
+    另有两块<b>不在 11 条主链上</b>的独立板块：老板端监督端（P-177）、宣传中心·原宣传册研发台（P-193，2026-11-28 加视频墙 P-219 + 分发台 P-220）。
   </div>
 </div>
 

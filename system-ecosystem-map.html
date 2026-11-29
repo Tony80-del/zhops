@@ -542,15 +542,16 @@
     </div>
 
     <div class="dec settled">
-      <div class="dec-q">⑳ 宣传视频工作台怎么做 <span class="dec-flag df-ok">已定</span><span class="dec-flag df-done">已落实</span></div>
-      <div class="dec-a">独立页 video.html · 本地 edge-tts · WebCodecs 直出 MP4 · 四闸门<br><span style="color:var(--hint); font-weight:400;">（2026-11-23 · T11 · Tony 拍板）</span></div>
+      <div class="dec-q">⑳ 宣传视频工作台怎么做 <span class="dec-flag df-ok">已定</span><span class="dec-flag df-done">已落实</span><span class="dec-flag df-done">工厂退休</span></div>
+      <div class="dec-a">独立页 video.html · 本地 edge-tts · WebCodecs 直出 MP4 · 四闸门<br><span style="color:var(--hint); font-weight:400;">（2026-11-23 · T11 · Tony 拍板；2026-11-28 更新：工厂退休，仓库并进业务部「宣传中心」视频墙）</span></div>
       <div class="dec-why">
         <b>范围</b>：Tony 选「另外开一个页面专门制作宣传视频」，不塞进 biz.html。业务端侧栏加「宣传视频」入口跳过去，用 <code>data-go</code> 不是 <code>data-v</code> —— <b>它不是第 13 个板块</b>，漂移检测只数 <code>data-v</code>。<br>
         <b>十模块</b>：项目总览 / 素材库 / ①脚本 ②制作·分镜 ③配音 ④剪接 ⑤质检 ⑥MP4 ⑦审核闸门 ⑧成品台账。其中素材库 / 审核闸门 / 质检规范 / 项目总览是 Tony 要「以专业判断补充」后加的。<br>
         <b>配音</b>：Tony 定本地 edge-tts（免费越南语男女声 vi-VN-NamMinh / HoaiMy）。<b>不用浏览器 speechSynthesis</b> —— 它走 OS、不提供音频流，录进视频是静音。<br>
         <b>导出</b>：WebCodecs VideoEncoder（avc1.640028 → 4d401f → 42001e 先 <code>isConfigSupported</code> 协商）+ mp4-muxer@5.1.3 CDN 直出 MP4，timestamp 微秒。<b>不用 ffmpeg.wasm</b>（25MB 首次下载、慢 10–50×、单 tab 2GB 上限，8GB Mac 扛不住）。<br>
         <b>素材</b>：Tony 定接 Pixabay 免费 API（Pexels 已暂停发 key）。<br>
-        <b>云端</b>：<b>暂不接</b>（Tony 定：等管理线做完再说）—— 项目数据只在 localStorage <code>zhops.video.v1</code>。<br>
+        <b>云端</b>：<b>已接 Supabase</b>（2026-11-28 Tony 定）—— 成片存 <code>posters/zhops-video/output/</code>，项目数据仍在 localStorage <code>zhops.video.v1</code>。<br>
+        <b>★ 2026-11-28 工厂退休</b>：Tony 改用 <b>Pavo</b>（Agnes AI）一句话 AI 出片（自带越南语配音+嘴型同步，免费无限），视频「工厂」（脚本/分镜/配音/剪接/MP4）退休。<b>仓库</b>（成果归档）并进业务部「宣传中心」🎬视频墙 + 📤分发台：视频文件家在 Supabase，系统只存 URL。业务端侧栏旧「宣传视频」入口已隐藏，<code>video.html</code> 文件与本地桥保留留退路。四闸门 / 发布手点 / 不碰 Firebase 仍守住。<br>
         <b>发布</b>：四道审核闸门（脚本→分镜→音频→成片）串行，上一关没过下一关锁；四关全过才送老板，<b>发布仍 Tony 手点</b>（🔴 类不自动发）。成本复用 P-196 三闸门，voucher <code>v-biz-ad-&lt;月&gt;-video-&lt;id&gt;</code> 幂等。<br>
         <b>技能</b>：新建 <code>zhops-video</code> 并登记总管 §14.4 —— 清单 7→8 个技能（3 专项）。
       </div>
@@ -1526,7 +1527,8 @@ wrangler secret put GEMINI_KEY</div>
          <div><b class="yes">zhops-video · 宣传视频工作台</b>（2026-11-23 T11 已建）<br>
            触发词：宣传视频、短视频、TikTok、Reels、Shorts、脚本、分镜、配音、剪接、MP4、视频成品。<br>
            管：独立页 video.html，八步流程（脚本→制作·分镜→配音→剪接→质检→MP4→四道审核闸门→成品台账）。文案口径归 zhops-poster / zhops-research，本技能只管视频页流程与 GUI。<br>
-           铁律：<b>不接云端存储</b>（Tony 定：等管理线做完）；配音用本地 edge-tts（浏览器 speechSynthesis 录进视频是静音）；<b>不用 ffmpeg.wasm</b>（8GB Mac 扛不住，用 WebCodecs + mp4-muxer）；<b>四关全过才送老板手点发布</b>（🔴 类不自动发）。成本复用 P-196 三闸门，campaignType '视频制作'。判断口诀：<b>做出来的 → video</b>。</div>
+           铁律：配音用本地 edge-tts（浏览器 speechSynthesis 录进视频是静音）；<b>不用 ffmpeg.wasm</b>（8GB Mac 扛不住，用 WebCodecs + mp4-muxer）；<b>四关全过才送老板手点发布</b>（🔴 类不自动发）。成本复用 P-196 三闸门，campaignType '视频制作'。判断口诀：<b>做出来的 → video</b>。<br>
+            <b style="color:var(--brand)">★ 2026-11-28 状态：工厂退休，成果归业务部「宣传中心」。</b>出片改用 <b>Pavo</b>（AI 一句话成片、自带越南语配音+嘴型同步、免费无限）；云端<b>已接 Supabase</b> <code>posters/zhops-video/output/</code>（推翻原「不接云端」旧规，Tony 11-28 定）。视频墙 + 分发台在业务部，video.html 与桥保留留退路，侧栏旧入口已隐藏。不碰 Firebase、发布手点不变。</div>
       </div>
     </div>
 

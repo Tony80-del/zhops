@@ -76,6 +76,17 @@ canvas{width:100%;height:100%;display:block}
 .qcitem.pass{background:rgba(34,197,94,.1);color:#86efac}.qcitem.warn{background:rgba(245,158,11,.1);color:#fcd34d}.qcitem.bad{background:rgba(239,68,68,.1);color:#fca5a5}
 .progress{height:8px;background:var(--card2);border-radius:6px;overflow:hidden;margin-top:8px}.progress i{display:block;height:100%;background:var(--acc);width:0;transition:width .3s}
 .toast{position:fixed;right:20px;bottom:20px;background:var(--card2);border:1px solid var(--acc);padding:12px 16px;border-radius:10px;z-index:99;display:none;max-width:340px;font-size:12px;line-height:1.6}
+/* ★ 2026-11-27：素材库→分镜 选素材弹窗 + 视频镜标记 */
+.pick{position:fixed;inset:0;background:rgba(0,0,0,.62);z-index:100;display:none;align-items:center;justify-content:center}
+.pick.on{display:flex}
+.pick .box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;width:min(780px,93vw);max-height:84vh;overflow:auto}
+.pick .hd{display:flex;align-items:center;gap:10px;margin-bottom:10px}.pick .hd h3{margin:0}
+.pick .list{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.pick .it{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:8px;cursor:pointer}
+.pick .it:hover{border-color:var(--acc)}
+.pick .it img,.pick .it video{width:100%;height:92px;object-fit:cover;border-radius:6px;background:#000;display:block}
+.pick .it .nm{font-size:11px;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sc .vbadge{font-size:10px;color:#fff;background:var(--pur);padding:1px 7px;border-radius:10px;margin-left:6px}
 @media print{#side,#top{display:none}#main{margin:0}}
 </style>
 </head>
@@ -156,30 +167,90 @@ canvas{width:100%;height:100%;display:block}
 
     <!-- 素材库 -->
     <section class="view" data-view="assets">
-      <div class="page-h"><h2>素材库</h2><p class="desc">图片 / Logo / BGM，跨项目复用。Pixabay 免费素材可选。</p><div class="sp"></div><button class="btn" onclick="pixabaySearch()">⬇ 拉 Pixabay</button><button class="btn pri" onclick="addAsset()">+ 加素材</button></div>
+      <div class="page-h"><h2>素材库</h2><p class="desc">生成 / 抓取 / 导入，跨项目复用。免费优先、不花钱 API、不上云。</p><div class="sp"></div><button class="btn" onclick="agnesShotPrompt()">🎬 Agnes 转视频</button><button class="btn" onclick="pixabaySearch()">⬇ 拉 Pixabay</button><button class="btn pri" onclick="addAsset()">+ 加素材</button></div>
+      <div class="card" style="margin-bottom:14px">
+        <h3>① 生成 / 抓取</h3>
+        <div class="desc" style="line-height:1.9">
+          <b>🤖 Agent 自动生图</b>：点「✨ 让技能一键做片」时自动生免费图 → 落 ②分镜。<br>
+          <b>🎬 Agnes 静帧转视频（限时免费 $0/秒）</b>：把 1–4 号分镜图转成 4–12 秒无声竖屏片段 → 落 ②分镜/⑥MP4；<span style="color:var(--warn)">需桥开着，图片出网到 Agnes；片段无声，成片仍必过 avconvert 重封装。</span><br>
+          <b>⬇ Pixabay 图片</b>：免费商用，key 存本机（不进浏览器），走桥代理。
+        </div>
+      </div>
       <div class="card">
-        <h3>设置（只存本机）</h3>
+        <h3>② 设置（只存本机）</h3>
         <div class="row">
           <div><label>品牌主色</label><input type="color" id="setBrand" value="#5b8cff" onchange="saveSettings()"></div>
-          <div><label>Pixabay API Key（免费）</label><input id="setPixabay" placeholder="留空则只手动上传" onchange="saveSettings()"></div>
+          <div><label>Pixabay API Key（存本机桥，不进浏览器）</label><input id="setPixabay" type="password" placeholder="填了存本机 .bridge-secrets.json" onchange="saveSettings()"></div>
           <div><label>Logo 素材 URL（可选）</label><input id="setLogo" placeholder="图片 URL" onchange="saveSettings()"></div>
         </div>
+      </div>
+      <div class="card" style="margin:14px 0">
+        <h3>③ Agnes 片段（本机 out/agnes-i2v/）</h3>
+        <div id="agnesList" class="grid g4"><div class="empty">加载中…（需桥开着）</div></div>
       </div>
       <div id="assetList" class="grid g4"></div>
     </section>
 
-    <!-- 脚本 -->
+    <!-- 脚本（上下分窗：上＝Canva 方案，下＝我的改稿。P-219） -->
     <section class="view" data-view="script">
-      <div class="page-h"><h2>① 脚本</h2><p class="desc">中文分镜脚本（越南语暂不管）。AI 生成或手写。</p><div class="sp"></div><button class="btn" onclick="fillDemoScript()">📘 示例脚本（看格式）</button><button class="btn" onclick="exportProjectJSON()">⬇ 导出项目 JSON</button><button class="btn" onclick="genScript()">✨ AI 写脚本</button><button class="btn pri" onclick="saveScript()">保存脚本</button></div>
+      <div class="page-h"><h2>① 脚本</h2><p class="desc">上窗口是 Canva 给的方案，下窗口是你改的版本。</p><div class="sp"></div><button class="btn" onclick="fillDemoScript()">📘 示例脚本</button><button class="btn" onclick="exportProjectJSON()">⬇ 导出 JSON</button><button class="btn" onclick="genScript()">✨ AI 写脚本</button><button class="btn pri" onclick="saveScript()">保存脚本</button></div>
+
+      <!-- Canva 连接条 -->
+      <div class="card" id="canvaBar" style="padding:12px 16px">
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+          <span id="canvaDot" style="width:9px;height:9px;border-radius:50%;background:var(--mut);flex:none"></span>
+          <b style="font-size:13px">Canva</b>
+          <span id="canvaState" style="font-size:12px;color:var(--mut)">检查中…</span>
+          <div class="sp"></div>
+          <button class="btn" id="canvaConnectBtn" onclick="canvaConnect()" style="display:none">🔗 连接 Canva</button>
+          <button class="btn" id="canvaToolsBtn" onclick="canvaShowTools()" style="display:none">🧰 看工具</button>
+        </div>
+        <div class="hint" id="canvaHint" style="margin-top:8px"></div>
+      </div>
+
       <div class="card">
         <div class="row">
           <div><label>项目名</label><input id="f-name" placeholder="例：HSK1 春季班招生"></div>
           <div><label>投放平台</label><select id="f-platform"><option>TikTok</option><option>Reels</option><option>Shorts</option><option>Zalo</option></select></div>
           <div><label>目标时长</label><select id="f-duration"><option value="15">15 秒</option><option value="30" selected>30 秒</option><option value="60">60 秒</option></select></div>
         </div>
-        <div style="margin-top:12px"><label>主题 / 商品（给 AI 的输入）</label><textarea id="f-topic" placeholder="例：中文招生广告，零基础 3 个月提升，春季班优惠"></textarea></div>
-        <div style="margin-top:12px"><label>分镜脚本（每行一镜：画面 | 中文字幕 | 旁白 | 秒数）</label><textarea id="f-script" style="min-height:220px" placeholder="画面：Logo 开场 | 你也在寻找突破的机会吗？ | 你也在寻找突破的机会吗？ | 4&#10;画面：课堂实拍 | 提升自己，从此刻开始 | 提升自己，从此刻开始。 | 4"></textarea></div>
-        <div class="hint">格式：<code>画面描述 | 越南语字幕 | 旁白文字 | 秒数</code>。保存后自动拆成分镜，进「制作」微调。</div>
+        <div style="margin-top:12px"><label>主题 / 商品（给 AI 和 Canva 的输入）</label><textarea id="f-topic" placeholder="例：中文招生广告，零基础 3 个月提升，春季班优惠"></textarea></div>
+      </div>
+
+      <!-- 上窗口：Canva 方案（只读） -->
+      <div class="card" style="border-color:var(--pur)">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+          <h3 style="margin:0;color:var(--pur)">🅐 Canva 给的方案</h3>
+          <span id="canvaSrcTag" style="font-size:11px;color:var(--mut)">还没导入</span>
+          <div class="sp"></div>
+          <button class="btn" onclick="canvaAsk()" id="canvaAskBtn">✍ 让 Canva 写脚本</button>
+          <button class="btn" onclick="canvaPull()" id="canvaPullBtn" disabled>🔄 拉最新</button>
+          <a class="btn" id="canvaOpenLink" href="#" target="_blank" style="display:none;text-decoration:none">↗ 在 Canva 打开</a>
+        </div>
+        <div style="display:flex;gap:8px;margin-bottom:10px">
+          <input id="canvaBrief" placeholder="告诉 Canva 要什么：例 15 秒中文招生广告，4 个镜头，每镜一句话" style="flex:1">
+          <select id="canvaFormat" style="width:170px;flex:none">
+            <option value="">自动选格式</option>
+            <option value="Doc">Canva 文档（Doc）</option>
+            <option value="Presentation">幻灯片</option>
+            <option value="Instagram Post">方形海报</option>
+          </select>
+        </div>
+        <textarea id="canvaText" readonly style="min-height:190px;background:#12101c;border-color:var(--pur);color:#d9c9ff" placeholder="点上面「✍ 让 Canva 写脚本」，Canva 写的分镜会出现在这里（只读）。"></textarea>
+        <div class="hint">这一格只读，永远是 Canva 的原稿。要改就在下面那格改。</div>
+      </div>
+
+      <!-- 下窗口：我的改稿（可编辑） -->
+      <div class="card" style="border-color:var(--acc)">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+          <h3 style="margin:0;color:var(--acc)">🅑 我的修改版</h3>
+          <span id="diffTag" style="font-size:11px;color:var(--mut)">—</span>
+          <div class="sp"></div>
+          <button class="btn" onclick="copyCanvaDown()">⬇ 复制到下面</button>
+          <button class="btn" onclick="canvaPush()" id="canvaPushBtn" disabled>📤 推回 Canva</button>
+        </div>
+        <textarea id="f-script" style="min-height:190px" placeholder="画面：Logo 开场 | 你也在寻找突破的机会吗？ | 你也在寻找突破的机会吗？ | 4&#10;画面：课堂实拍 | 提升自己，从此刻开始 | 提升自己，从此刻开始。 | 4"></textarea>
+        <div class="hint">格式：<code>画面描述 | 字幕 | 旁白文字 | 秒数</code>。保存后自动拆成分镜，进「② 制作 · 分镜」。</div>
       </div>
     </section>
 
@@ -273,6 +344,14 @@ canvas{width:100%;height:100%;display:block}
 </div>
 
 <div class="toast" id="toast"></div>
+<!-- ★ 2026-11-27：素材库→分镜 选素材弹窗 -->
+<div class="pick" id="pickModal" onclick="if(event.target===this)closePick()">
+  <div class="box">
+    <div class="hd"><h3>从素材库选一张图</h3><div class="sp" style="flex:1"></div><button class="btn" onclick="closePick()">关闭 ×</button></div>
+    <div class="desc" style="margin-bottom:10px">点一张图片素材挂到当前镜头。视频片段（Agnes）不能在预览/导出里当帧，选了会提示。</div>
+    <div id="pickList" class="list"></div>
+  </div>
+</div>
 
 <script>
 /* =============================================================================
@@ -380,8 +459,18 @@ function loadAssets(){
 function saveAssets(){ try { localStorage.setItem(AK, JSON.stringify(V.assets)); } catch(e){} }
 function saveSettings(){
   V.cfg.brand = document.getElementById('setBrand').value;
-  V.cfg.pixabay = document.getElementById('setPixabay').value.trim();
   V.cfg.logo = document.getElementById('setLogo').value.trim();
+  /* ★ 2026-11-27：Pixabay key 改存本机桥配置文件，不再进 localStorage。
+     填了就 POST /api/secrets；清空则删掉本机 key。浏览器只留一个占位标记。 */
+  var pixInput=document.getElementById('setPixabay');
+  var pixVal=pixInput?pixInput.value.trim():'';
+  if(pixInput){
+    fetch(BRIDGE+'/api/secrets',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pixabay:pixVal})})
+      .then(function(r){ return r.json(); })
+      .then(function(d){ if(d&&d.ok){ V.cfg.pixabay=(d.hasPixabay?'● 已存本机':''); pixInput.value=''; saveV(); toast('设置已存本机（Pixabay key 已存桥配置文件，不进浏览器）'); } else toast('key 保存失败'); })
+      .catch(function(e){ toast('key 保存失败（桥没开？）：'+e.message); });
+    return;
+  }
   saveV(); toast('设置已存本机');
 }
 var V = loadV();
@@ -410,8 +499,8 @@ function nav(v){
 function render(v){
   if(v==='auto') checkBridge();
   if(v==='overview') renderOverview();
-  if(v==='assets') renderAssets();
-  if(v==='script') fillScriptForm();
+  if(v==='assets'){ renderAssets(); loadAgnes(); }
+  if(v==='script'){ fillScriptForm(); canvaRefresh(); canvaDiff(); }
   if(v==='storyboard') renderStoryboard();
   if(v==='dub') renderDub();
   if(v==='edit') renderEdit();
@@ -471,29 +560,65 @@ function delAsset(id){ V.assets=V.assets.filter(function(a){ return a.id!==id; }
 function renderAssets(){
   var box=document.getElementById('assetList'); if(!box) return;
   var sb=document.getElementById('setBrand'); if(sb) sb.value=V.cfg.brand||'#5b8cff';
-  var sp=document.getElementById('setPixabay'); if(sp) sp.value=V.cfg.pixabay||'';
+  var sp=document.getElementById('setPixabay'); if(sp) sp.value=''; /* key 不回显，只存本机桥 */
   var sl=document.getElementById('setLogo'); if(sl) sl.value=V.cfg.logo||'';
-  if(!V.assets.length){ box.innerHTML='<div class="empty">素材库空。加图片 / Logo / BGM，或拉 Pixabay。</div>'; return; }
+  if(!V.assets.length){ box.innerHTML='<div class="empty">素材库空。加图片 / Logo / BGM，或拉 Pixabay / Agnes 转视频。</div>'; return; }
   box.innerHTML = V.assets.map(function(a){
     var thumb = a.type==='image' ? '<img src="'+esc(a.url)+'" style="width:100%;height:110px;object-fit:cover;border-radius:8px;background:#000">' :
+                a.type==='video' ? '<video src="'+esc(a.url)+'" preload="metadata" muted playsinline style="width:100%;height:110px;object-fit:cover;border-radius:8px;background:#000"></video>' :
                 '<div style="height:110px;display:flex;align-items:center;justify-content:center;background:var(--card2);border-radius:8px;font-size:30px">🎵</div>';
+    var tagTxt = a.type==='video'?'视频':(a.type==='bgm'?'BGM':'图片');
+    var tagCls = a.type==='video'?'':(a.type==='bgm'?'pur':'');
     return '<div class="pcard">'+thumb+'<h4 style="margin-top:10px">'+esc(a.name)+'</h4>'+
-      '<div class="meta"><span class="tag '+(a.type==='bgm'?'pur':'')+'">'+(a.type==='bgm'?'BGM':'图片')+'</span><br>'+
+      '<div class="meta"><span class="tag '+tagCls+'">'+tagTxt+'</span><br>'+
+      (a.type==='video'?'<div class="desc" style="font-size:11px;margin:4px 0">无声 · 成片需过 avconvert</div>':'')+
       '<button class="btn bad" style="margin-top:8px;padding:4px 10px" onclick="delAsset(\''+a.id+'\')">删除</button></div></div>';
   }).join('');
 }
+
+/* Agnes 片段列表（本机桥 out/agnes-i2v/） */
+function loadAgnes(){
+  var box=document.getElementById('agnesList'); if(!box) return;
+  fetch(BRIDGE+'/api/agnes/list').then(function(r){ return r.json(); }).then(function(d){
+    if(!d||!d.ok) throw new Error((d&&d.error)||'桥未连');
+    if(!d.items||!d.items.length){ box.innerHTML='<div class="empty">还没有片段。点右上「🎬 Agnes 转视频」生成（限时免费）。</div>'; return; }
+    box.innerHTML=d.items.map(function(it){
+      return '<div class="pcard"><video src="'+esc(it.url)+'" preload="metadata" muted playsinline style="width:100%;height:110px;object-fit:cover;border-radius:8px;background:#000"></video>'+
+        '<h4 style="margin-top:10px">'+esc(it.name)+'</h4><div class="meta"><span class="desc" style="font-size:11px">'+(it.size/1048576).toFixed(1)+' MB · 无声</span><br>'+
+        '<button class="btn" style="margin-top:8px;padding:4px 10px" onclick="addAgnesToAssets(\''+esc(it.url)+'\',\''+esc(it.name)+'\')">+ 存入素材库</button></div></div>';
+    }).join('');
+  }).catch(function(e){ box.innerHTML='<div class="empty">读不到 Agnes 片段：'+esc(e.message)+'（桥开着吗？）</div>'; });
+}
+function addAgnesToAssets(url,name){
+  V.assets.push({id:uid('a'),type:'video',name:name,url:url,tags:['agnes']}); saveAssets(); renderAssets();
+  toast('已存入素材库：'+name+'（无声，成片需过 avconvert）');
+}
+/* 触发 Agnes 生成：让用户选第几镜（源图固定 1-4.jpg），免费但可能排队数分钟 */
+function agnesShotPrompt(){
+  var s=window.prompt('把第几镜分镜图转成视频？（1-4，限时免费，约几分钟，无声）','1');
+  if(!s) return;
+  var shot=parseInt(s,10);
+  if(!shot||shot<1||shot>4){ toast('只能填 1-4'); return; }
+  toast('Agnes 生成中（第 '+shot+' 镜，免费，可能排队数分钟）…完成后点「刷新片段」看结果');
+  fetch(BRIDGE+'/api/agnes/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({shot:shot})})
+    .then(function(r){ return r.json(); })
+    .then(function(d){ if(!d||!d.ok) throw new Error((d&&d.error)||'生成失败'); toast('✅ 第 '+shot+' 镜已生成'); loadAgnes(); })
+    .catch(function(e){ toast('Agnes 失败：'+e.message); });
+}
 function pixabaySearch(){
-  var key = V.cfg.pixabay; if(!key){ toast('先在设置里填 Pixabay 免费 API Key'); return; }
+  /* ★ 2026-11-27 修：① 搜图片接口（旧版搜视频却存 bgm，scene.image 贴不上）；
+     ② key 不进浏览器，改走本机桥 /api/pixabay 代理（key 留本机 + 绕开 CORS）。 */
   var q = window.prompt('搜什么素材？（英文更好，例：classroom students）',''); if(!q) return;
-  var url = 'https://pixabay.com/api/videos/?key='+encodeURIComponent(key)+'&q='+encodeURIComponent(q)+'&per_page=8';
-  fetch(url).then(function(r){ return r.json(); }).then(function(d){
+  toast('Pixabay 搜索中…');
+  fetch(BRIDGE+'/api/pixabay?q='+encodeURIComponent(q)).then(function(r){ return r.json(); }).then(function(d){
+    if(!d||!d.ok) throw new Error((d&&d.error)||'搜索失败');
     if(!d.hits || !d.hits.length){ toast('没搜到素材'); return; }
     var added=0;
     d.hits.forEach(function(h){
-      var v = h.videos && (h.videos.medium||h.videos.small); if(!v||!v.url) return;
-      V.assets.push({id:uid('a'),type:'bgm',name:h.tags||('Pixabay '+h.id),url:v.url,tags:['pixabay']}); added++;
+      var img = h.webformatURL || h.largeImageURL; if(!img) return;
+      V.assets.push({id:uid('a'),type:'image',name:(h.tags||('Pixabay '+h.id)).split(',')[0].trim(),url:img,tags:['pixabay']}); added++;
     });
-    saveAssets(); renderAssets(); toast('拉到 '+added+' 条 Pixabay 素材（商用免费）');
+    saveAssets(); renderAssets(); toast('拉到 '+added+' 张 Pixabay 图片（商用免费，可在分镜用）');
   }).catch(function(e){ toast('Pixabay 请求失败：'+e.message); });
 }
 
@@ -596,6 +721,201 @@ function genScript(){
     })
     .catch(function(){ return tryWorker(); })
     .catch(function(e){ toast('AI 生成失败：'+e.message+'（可点「📘 一键填入中文招生广告脚本」或手写）'); });
+}
+
+/* ====== Canva 对接（P-219）：上窗口＝Canva 方案，下窗口＝我的改稿 ======
+   走本机桥 /api/canva/*，桥再拿 OAuth token 调 Canva MCP。
+   Canva 没有「读画布文字」的 REST 接口，但 MCP 的 get-design-content 能读，
+   编辑走 start/perform/commit-editing-transaction 三步。全部在本机跑。 */
+var CANVA_LAST=null;   /* 上一次从 Canva 拿到的 {designId,title,editUrl,text} */
+
+function canvaEl(id){ return document.getElementById(id); }
+
+function canvaSetState(txt,color){
+  var st=canvaEl('canvaState'), dot=canvaEl('canvaDot');
+  if(st) st.textContent=txt;
+  if(dot) dot.style.background=color||'var(--mut)';
+}
+
+/* 查询连接状态，刷新连接条 */
+function canvaRefresh(){
+  var cb=canvaEl('canvaConnectBtn'), tb=canvaEl('canvaToolsBtn'), hint=canvaEl('canvaHint');
+  fetch(BRIDGE+'/api/canva/status').then(function(r){ return r.json(); }).then(function(d){
+    if(!d||!d.ok){ canvaSetState('本机桥没响应','var(--bad)'); return; }
+    if(!d.hasCreds){
+      canvaSetState('还没填 client ID / secret','var(--warn)');
+      if(cb) cb.style.display='';
+      if(tb) tb.style.display='none';
+      if(hint) hint.innerHTML='去 <a href="https://www.canva.com/developers/apps" target="_blank" style="color:var(--acc)">Canva 开发者后台</a> 建应用 → 复制 Client ID 和 Secret → 在终端跑 <code>node build/video/save-canva-creds.js --id</code> 和 <code>--secret</code>。';
+      return;
+    }
+    if(!d.connected){
+      canvaSetState('凭据已存，还没授权','var(--warn)');
+      if(cb){ cb.style.display=''; cb.textContent='🔗 授权 Canva'; }
+      if(tb) tb.style.display='none';
+      if(hint) hint.textContent='点「授权 Canva」，浏览器会让你登录并点一次「允许」（Canva 强制每人单独授权，无法跳过）。';
+      return;
+    }
+    canvaSetState('已连接 · 到 '+new Date(d.expiresAt).toLocaleString('zh-CN')+' 自动续期','var(--acc2)');
+    if(cb) cb.style.display='none';
+    if(tb) tb.style.display='';
+    if(hint) hint.textContent='授权有效。可以让 Canva 写脚本、把方案拉回来、把改稿推回去。';
+  }).catch(function(){
+    canvaSetState('本机桥没开','var(--bad)');
+    if(hint) hint.innerHTML='本机桥没运行。终端跑 <code>node build/video/server.js</code> 后刷新。';
+  });
+}
+
+/* 点「连接 Canva」：拿授权地址并跳过去 */
+function canvaConnect(){
+  toast('正在生成授权地址…');
+  fetch(BRIDGE+'/api/canva/login',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'})
+    .then(function(r){ return r.json(); })
+    .then(function(d){
+      if(!d||!d.ok) throw new Error((d&&d.error)||'生成失败');
+      location.href=d.url;
+    })
+    .catch(function(e){ toast('连不上：'+e.message); });
+}
+
+/* 看 Canva MCP 有哪些工具（给用户看能力边界，不花钱） */
+function canvaShowTools(){
+  toast('正在问 Canva…');
+  fetch(BRIDGE+'/api/canva/tools').then(function(r){ return r.json(); }).then(function(d){
+    if(!d||!d.ok) throw new Error((d&&d.error)||'失败');
+    var names=d.tools.map(function(t){ return t.name; }).join('\n');
+    alert('Canva 提供 '+d.tools.length+' 个工具：\n\n'+names);
+  }).catch(function(e){ toast('取工具清单失败：'+e.message); });
+}
+
+/* 让 Canva 按 brief 生成脚本方案，读回文字填到上窗口 */
+function canvaAsk(){
+  var br=canvaEl('canvaBrief'), fmt=canvaEl('canvaFormat');
+  var brief=br?br.value.trim():'';
+  if(!brief){
+    var tp=canvaEl('f-topic');
+    brief=tp?tp.value.trim():'';
+  }
+  if(!brief){ toast('先在「主题 / 商品」里写要做什么，或在 Canva 输入框里写一句'); return; }
+  var btn=canvaEl('canvaAskBtn');
+  if(btn){ btn.disabled=true; btn.textContent='Canva 正在写…'; }
+  toast('已发给 Canva，生成中（约 15–60 秒）…');
+  fetch(BRIDGE+'/api/canva/script',{
+    method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({ brief:brief, format:(fmt?fmt.value:'')||undefined })
+  }).then(function(r){ return r.json(); })
+    .then(function(d){
+      if(!d||!d.ok) throw new Error((d&&d.error)||'生成失败');
+      CANVA_LAST=d;
+      var ta=canvaEl('canvaText'); if(ta) ta.value=d.text||'(Canva 返回了设计但没有文字，可能生成了图片型设计)';
+      var tag=canvaEl('canvaSrcTag');
+      if(tag) tag.textContent=(d.title||'Canva 设计')+' · '+new Date().toLocaleTimeString('zh-CN');
+      var link=canvaEl('canvaOpenLink');
+      if(link&&d.editUrl){ link.href=d.editUrl; link.style.display=''; }
+      var pb=canvaEl('canvaPullBtn'); if(pb) pb.disabled=false;
+      toast('Canva 方案已到（'+(d.text||'').length+' 字）。下面那格可以改了。');
+      canvaDiff();
+    })
+    .catch(function(e){ toast('Canva 生成失败：'+e.message); })
+    .then(function(){ if(btn){ btn.disabled=false; btn.textContent='✍ 让 Canva 写脚本'; } });
+}
+
+/* 把 Canva 里的最新文字拉回来（用户在 Canva 网页里直接改了，也能同步） */
+function canvaPull(){
+  if(!CANVA_LAST||!CANVA_LAST.designId){ toast('还没有 Canva 方案，先点「✍ 让 Canva 写脚本」'); return; }
+  toast('正在从 Canva 拉最新…');
+  fetch(BRIDGE+'/api/canva/pull',{
+    method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({ designId:CANVA_LAST.designId })
+  }).then(function(r){ return r.json(); })
+    .then(function(d){
+      if(!d||!d.ok) throw new Error((d&&d.error)||'拉取失败');
+      CANVA_LAST.text=d.text||'';
+      var ta=canvaEl('canvaText'); if(ta) ta.value=CANVA_LAST.text;
+      toast('已拉到 Canva 最新版（'+(d.text||'').length+' 字）');
+      canvaDiff();
+    })
+    .catch(function(e){ toast('拉取失败：'+e.message); });
+}
+
+/* 把上窗口文字复制到下窗口（开始改的起点） */
+function copyCanvaDown(){
+  var up=canvaEl('canvaText'), down=canvaEl('f-script');
+  if(!up||!down) return;
+  if(!up.value.trim()){ toast('上面还没有 Canva 方案'); return; }
+  down.value=up.value;
+  toast('已复制到下面，现在可以改了');
+  canvaDiff();
+}
+
+/* 把下窗口的改稿推回 Canva（按行匹配元素，走 transaction 三步） */
+function canvaPush(){
+  if(!CANVA_LAST||!CANVA_LAST.designId){ toast('还没有 Canva 方案，先让 Canva 写一份'); return; }
+  var up=canvaEl('canvaText'), down=canvaEl('f-script');
+  if(!up||!down) return;
+  var a=String(up.value||'').split('\n');
+  var b=String(down.value||'').split('\n');
+  var edits=[];
+  for(var i=0;i<b.length;i++){
+    if(a[i]!==b[i] && b[i].trim()){
+      /* ★ 2026-11-27 修：后端按 oldText 匹配 Canva 元素 ID（get-design-content 拿不到 elementId），
+         lineIndex 仅保留作日志，不再发 elementId（发了也是 undefined）。 */
+      edits.push({ lineIndex:i, oldText:a[i]||'', text:b[i] });
+    }
+  }
+  if(!edits.length){ toast('没有改动，不用推'); return; }
+  var btn=canvaEl('canvaPushBtn');
+  if(btn){ btn.disabled=true; btn.textContent='推送中…'; }
+  fetch(BRIDGE+'/api/canva/push',{
+    method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({ designId:CANVA_LAST.designId, edits:edits })
+  }).then(function(r){ return r.json(); })
+    .then(function(d){
+      if(!d||!d.ok) throw new Error((d&&d.error)||'推送失败');
+      /* ★ 2026-11-27 修：按后端实际成功数提示，不再无条件把上窗赋成下窗（假成功）。
+         跳过 >0 时提示先 canvaPull 同步，避免上窗与 Canva 不一致。 */
+      var okN = (d.appliedCount!=null) ? d.appliedCount : edits.length;
+      var skipN = (d.skipped&&d.skipped.length)||0;
+      if(okN>0){
+        var ta=canvaEl('canvaText'); if(ta) ta.value=down.value;
+        if(CANVA_LAST) CANVA_LAST.text=down.value;
+      }
+      toast('已推回 Canva '+okN+' 处'+(skipN?('，跳过 '+skipN+' 处（建议先拉最新再改）'):'')+(okN<edits.length?'（部分未改，上窗保留原文）':''));
+      canvaDiff();
+    })
+    .catch(function(e){ toast('推回 Canva 失败：'+e.message); })
+    .then(function(){ if(btn){ btn.disabled=false; btn.textContent='📤 推回 Canva'; } });
+}
+
+/* 实时差异：上窗口 vs 下窗口 改了几行 */
+function canvaDiff(){
+  var tag=canvaEl('diffTag'); if(!tag) return;
+  var up=canvaEl('canvaText'), down=canvaEl('f-script');
+  if(!up||!down){ tag.textContent='—'; return; }
+  var a=String(up.value||'').split('\n'), b=String(down.value||'').split('\n');
+  if(!up.value.trim()){ tag.textContent='上面还没有 Canva 方案'; return; }
+  var changed=0, added=0, removed=0;
+  var n=Math.max(a.length,b.length);
+  for(var i=0;i<n;i++){
+    var x=(a[i]||'').trim(), y=(b[i]||'').trim();
+    if(x===y) continue;
+    if(x&&y) changed++; else if(y) added++; else removed++;
+  }
+  if(!changed&&!added&&!removed){ tag.textContent='✓ 和 Canva 完全一致'; tag.style.color='var(--acc2)'; return; }
+  tag.style.color='var(--warn)';
+  tag.textContent='改了 '+changed+' 行 · 新增 '+added+' 行 · 删了 '+removed+' 行';
+}
+
+/* 授权回来时页面带 ?canva=ok/denied/err，提示一下 */
+function canvaHandleCallback(){
+  var q=new URLSearchParams(location.search);
+  var st=q.get('canva');
+  if(!st) return;
+  if(st==='ok') toast('Canva 授权成功 ✅ 现在可以让它写脚本了');
+  else if(st==='denied') toast('你在 Canva 那边点了拒绝，需要时可以再点「授权 Canva」');
+  else if(st==='nocode') toast('Canva 没返回授权码，请重试');
+  else if(st==='err') toast('授权失败：'+(q.get('msg')||'未知原因'));
+  history.replaceState({},'',location.pathname);
 }
 
 /* ====== ✨ 让技能一键做片（本机桥，2026-11-24） ======
@@ -706,11 +1026,13 @@ function renderStoryboard(){
   var p=needProject(); var box=document.getElementById('sceneList'); if(!box) return;
   if(!p || !p.scenes.length){ box.innerHTML='<div class="empty">还没有镜头。先去「脚本」保存，或点「+ 加镜头」。</div>'; return; }
   box.innerHTML=p.scenes.map(function(s,i){
+    var isVid = /\.(mp4|webm)(\?|$)/i.test(s.image||'');
     return '<div class="sc"><div class="idx">'+(i+1)+'</div><div class="body">'+
-      '<b>镜头 '+(i+1)+' · '+s.seconds+'s</b><div class="cap">'+esc(s.caption||'（无字幕）')+'</div>'+
+      '<b>镜头 '+(i+1)+' · '+s.seconds+'s'+(isVid?'<span class="vbadge">视频片段</span>':'')+'</b><div class="cap">'+esc(s.caption||'（无字幕）')+'</div>'+
       '<div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap">'+
       '<input style="width:46%;font-size:11px" value="'+esc(s.caption)+'" placeholder="越南语字幕" onchange="updateScene(\''+s.id+'\',\'caption\',this.value)">'+
       '<input style="width:46%;font-size:11px" value="'+esc(s.image)+'" placeholder="图片URL" onchange="updateScene(\''+s.id+'\',\'image\',this.value);renderPreview()">'+
+      '<button class="btn" style="padding:4px 10px;font-size:11px" onclick="openPick(\''+s.id+'\')">🖼 从素材库选</button>'+
       '<select style="width:46%;font-size:11px" onchange="updateScene(\''+s.id+'\',\'transition\',this.value)">'+TRANSITIONS.map(function(t){return '<option'+((s.transition||'fade')===t?' selected':'')+'>'+t+'</option>';}).join('')+'</select>'+
       '<input type="number" style="width:44%;font-size:11px" value="'+s.seconds+'" min="1" max="20" onchange="updateScene(\''+s.id+'\',\'seconds\',parseInt(this.value,10)||5)">'+
       '</div></div><div class="mv"><button onclick="moveScene(\''+s.id+'\',-1)" title="上移">↑</button><button onclick="moveScene(\''+s.id+'\',1)" title="下移">↓</button><button onclick="delScene(\''+s.id+'\')" title="删除">×</button></div></div>';
@@ -817,6 +1139,35 @@ function attachImages(){
   toast('✅ 已挂 '+p.scenes.length+' 张配图，左侧预览可见。点「▶ 预览」看第一镜。');
 }
 
+/* ★ 2026-11-27：素材库→分镜「选择池」。原 attachImages 写死 1-4.jpg，
+   这里让每镜从 V.assets 真选一张图。视频片段单独标注，不塞进 canvas 帧。 */
+var PICK_SCENE_ID=null;
+function openPick(sceneId){
+  PICK_SCENE_ID=sceneId;
+  var m=document.getElementById('pickModal'), box=document.getElementById('pickList');
+  if(!m||!box) return;
+  var imgs=V.assets.filter(function(a){ return a.type==='image'&&a.url; });
+  var vids=V.assets.filter(function(a){ return a.type==='video'&&a.url; });
+  if(!imgs.length && !vids.length){ box.innerHTML='<div class="empty">素材库还没有素材。先去「素材库」加图 / 拉 Pixabay / 存 Agnes 片段。</div>'; m.classList.add('on'); return; }
+  box.innerHTML=imgs.map(function(a){
+    return '<div class="it" onclick="pickAsset(\''+a.id+'\')"><img src="'+esc(a.url)+'"><div class="nm">'+esc(a.name)+'</div></div>';
+  }).join('')+vids.map(function(a){
+    return '<div class="it" onclick="pickAsset(\''+a.id+'\')"><video src="'+esc(a.url)+'" preload="metadata" muted playsinline></video><div class="nm">🎬 '+esc(a.name)+'（无声片段）</div></div>';
+  }).join('');
+  m.classList.add('on');
+}
+function closePick(){ var m=document.getElementById('pickModal'); if(m) m.classList.remove('on'); PICK_SCENE_ID=null; }
+function pickAsset(assetId){
+  var p=needProject(); if(!p||!PICK_SCENE_ID) return;
+  var s=p.scenes.find(function(x){ return x.id===PICK_SCENE_ID; }); if(!s) return;
+  var a=V.assets.find(function(x){ return x.id===assetId; }); if(!a) return;
+  s.image=a.url; s.assetId=a.id; s.assetType=a.type;
+  p.updated=new Date().toISOString(); saveV(); renderStoryboard();
+  closePick(); renderPreview();
+  if(a.type==='video') toast('已挂「'+a.name+'」（无声视频片段）。⚠ 当前预览/导出渲染器只吃静态图，视频片段不会变成动态画面——Agnes 片段的正确用法见提示，勿当真镜头导出。');
+  else toast('已把「'+a.name+'」挂到这一镜 ✅');
+}
+
 /* ========== ③ 配音 ========== */
 function renderDub(){
   var p=needProject(); var box=document.getElementById('dubList'); if(!box) return;
@@ -912,6 +1263,10 @@ function qcCheck(p){
   /* 音轨 */
   var noAudio=scenes.filter(function(s){ return !s.audioUrl; }).length;
   out.push(noAudio?{level:'warn',text:'有 '+noAudio+' 个镜头还没挂配音 mp3'}:{level:'pass',text:'全部镜头已挂配音'});
+  /* ★ 2026-11-27：视频片段镜头（Agnes）不会被当前渲染器当动态帧，
+     导出会变成静态/渐变底 → 提前硬拦截，免得白瞎一版导出。 */
+  var vids=scenes.filter(function(s){ return /\.(mp4|webm)(\?|$)/i.test(s.image||'')||s.assetType==='video'; }).length;
+  if(vids) out.push({level:'bad',text:'有 '+vids+' 个镜头挂的是视频片段（Agnes）。当前导出渲染器只吃静态图，这些镜头会导出成静态底，不会是动态视频——请换成图片，或先不要导出'});
   /* 转场节奏 */
   var allNone=scenes.every(function(s){ return (s.transition||'none')==='none'; });
   out.push(allNone?{level:'warn',text:'全部无转场，建议设置淡入/滑动'}:{level:'pass',text:'有转场变化'});
@@ -1383,6 +1738,12 @@ if(bm){ bm.addEventListener('click',function(e){
 /* 从本机桥（127.0.0.1/localhost）打开时，直接落在「让技能一键做片」面板；
    从 GitHub Pages 打开时照旧落在项目总览。 */
 var ON_BRIDGE=(location.hostname==='127.0.0.1'||location.hostname==='localhost');
+canvaHandleCallback();
+/* 下窗口一改就重算差异 */
+(function(){
+  var d=document.getElementById('f-script');
+  if(d) d.addEventListener('input',canvaDiff);
+})();
 nav(ON_BRIDGE?'auto':'overview');
 setCodecInfo();
 if(V.projects.length && V.activeId){ /* 保留上次打开的项目，不自动跳页 */ }

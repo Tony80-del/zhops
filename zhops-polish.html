@@ -165,7 +165,9 @@ code{font-family:var(--mono);font-size:12px;background:var(--surface-3);padding:
 
   <!-- ============ 日期切换 ============ -->
   <div class="days">
-    <button class="on" data-day="2026-11-25">2026-11-25 · 今天<span class="c">2</span></button>
+    <button class="on" data-day="2026-11-29">2026-11-29 · 今天<span class="c">3</span></button>
+    <button data-day="2026-11-28">2026-11-28<span class="c">1</span></button>
+    <button data-day="2026-11-25">2026-11-25<span class="c">2</span></button>
     <button data-day="2026-11-24">2026-11-24<span class="c">1</span></button>
     <button data-day="2026-11-23">2026-11-23<span class="c">4</span></button>
     <button data-day="2026-11-18">2026-11-18<span class="c">41</span></button>
@@ -559,7 +561,95 @@ code{font-family:var(--mono);font-size:12px;background:var(--surface-3);padding:
   </div>
 
   <!-- ============ 2026-11-25 ============ -->
-  <div class="day-panel on" data-day="2026-11-25">
+  <!-- ============ 2026-11-29 ============ -->
+  <div class="day-panel on" data-day="2026-11-29">
+    <div class="card">
+      <h2>2026-11-29 · 打磨记录<span class="n">3 行 · 已打磨 3 · 待打磨 0</span><span class="sp"></span>
+        <span class="hint">✅已打磨 · ⏳打磨中 · ⬜待打磨 · ⛔搁置 · 等验收</span></h2>
+      <div class="bd">
+        <table>
+          <thead><tr>
+            <th>编号</th><th>打磨项</th><th>类别</th><th>状态</th><th>提出</th><th>完成</th><th>记录</th>
+          </tr></thead>
+          <tbody>
+            <tr>
+              <td class="mono nw">P-224</td>
+              <td><b>【主端 · 排课矩阵】日期跟当月走</b><br><span style="color:var(--ink3);font-size:12px">线下/线上矩阵每次打开自动落到当前月，不再卡 2026-10</span></td>
+              <td class="nw">主端 · 排课矩阵</td>
+              <td><span class="b done">✅已打磨</span></td>
+              <td class="mono nw">11-29</td>
+              <td class="mono nw">11-29</td>
+              <td>Tony 指出「线下矩阵 / 线上矩阵 日期必须跟本月走，每次打开都是新页面」。只-read 排查后给方案 A/B，Tony 选 <b>方案 A</b>。<b>改前备份</b> <span class="mono">/tmp/zhops-admin.before-today-real-20261129-1333.html</span>。<b>改动（docs/zhops-admin.html）</b>：① 加 <span class="mono">realToday()</span>（本地时区，不用 toISOString=UTC 会差一天/月；函数声明提升避开后面 const ymd 的 TDZ）；② seedDB 的 <span class="mono">todayDate</span> 从写死 2026-10-08 改 <span class="mono">realToday()</span>；③ <span class="mono">let DB=load()||seedDB()</span> 之后加 <span class="mono">DB.todayDate=realToday()</span> —— <b>每次启动同步（非一次性迁移，因要每月都跟），只改这一个基准字段，不碰 lessons 历史课次/班级 startedAt（守「历史不重写」红线）</b>。calAnchor 本就只存内存、刷新回空→跟 todayDate，故自动跟当月。<b>迁移</b>：check-p40.js 的 14 节演示课原来写死 <span class="mono">2026-10-</span>，改成动态取 DB.todayDate 当月（探针测渲染层不该依赖具体月份）；反向控制写死旧月 → 2 红复现，证明断言非摆设。<b>验证</b>：产品 todayDate=2026-11-29、今天高亮落 11-29、calAnchor 空；全套 77/4→78/3（P-40 41/41 修复）。<b>剩余 3 红是业务部遗留</b>（check-biz-stuid / P-138 / check-video 读 docs/biz.html，来自收费重构清空 B-001，与本次改 zhops-admin 无关；video 另因 harness 缺 URLSearchParams crash），不在本次范围、未动。<b>Tony 已知</b>：老课次排 10 月，today 变当月后「今日课程/本月课次」可能为空=本月未排课的真实反映。<b>没动</b>：四闸门（仍 0/4）、Firebase、发布、教师端存盘键。<b>未发布、未 push、未 commit</b>。</td>
+            </tr>
+            <tr>
+              <td class="mono nw">P-223</td>
+              <td><b>【学生收费 · 追加】st1 收费单清空为「空挡」</b><br><span style="color:var(--ink3);font-size:12px">Tony 验收时改口：不预设价格，自己填 · 连带清演示首期流水</span></td>
+              <td class="nw">业务部 · 学生收费</td>
+              <td><span class="b done">✅已打磨</span></td>
+              <td class="mono nw">11-29</td>
+              <td class="mono nw">11-29</td>
+              <td>Tony 验收时说「原有的定价别删」→ 澄清后改口「把它删除、改为空挡，我自己再填价格的选项」。<b>改前备份</b> <span class="mono">/tmp/biz.html.before-st1-blank-20261129-1314</span>。<b>改动（docs/biz.html）</b>：seed() 删掉预填的 B-001（学期包 6M）与 P-001 首期流水，只留 B-002；load() 加一次性迁移 <span class="mono">__feeV2BlankB001</span> —— 精确匹配「B-001 且 sname=Nguyễn Văn A 且 total=6M」的演示单连流水一起清，Tony 改过价的真实单不碰，幂等。<b>保留</b>：st1 学员档案原有「已缴 10,000,000」没动。<b>验证</b>：模拟旧存盘迁移实测 B-001/P-001 清零、st1 已缴保留、标记幂等；全套探针全绿（fee-v2 25/25 已把「B-001=6M / P-001」两条断言迁到「空挡」新预期）、node --check PASS。<b>没动</b>：四闸门（仍 0/4）、Firebase、发布、价格表其它档。<b>未发布、未 push、未 commit</b>。</td>
+            </tr>
+            <tr>
+              <td class="mono nw">P-222</td>
+              <td><b>【学生收费重构】价格为主 + 单次付/预存扣费两层</b><br><span style="color:var(--ink3);font-size:12px">卸掉 HSK1/2/3 写死价 · 1节=1.5h=300k · 学期包6M · 预存钱包扣节 · 请假不扣</span></td>
+              <td class="nw">业务部 · 学生收费</td>
+              <td><span class="b done">✅已打磨</span></td>
+              <td class="mono nw">11-29</td>
+              <td class="mono nw">11-29</td>
+              <td>Tony 分多次说清口径后拍板「开始做」。<b>改前备份</b> <span class="mono">/tmp/biz.html.before-fee-restructure-20261129-124450</span>。<b>改动（docs/biz.html，三批脚本）</b>：① 价格表 PACKAGES 五档（线下300k/节、学期包6M/3个月20节、一对一+线上 price=0 待定价、试听0），卸掉旧 hsk1=8M/hsk2=9M/hsk3=10M，HSK1/2/3 只做筛选标签；加 <span class="mono">S.wallets[]/S.consumptions[]</span> + seq wal/con + load() 一次性升级（<span class="mono">__feeV2</span> 标记，旧演示数据重灌、真实数据保护）。② 收费单加 <span class="mono">chargeType</span>（单次付/预存扣费）；钱包函数组 <span class="mono">rechargeWallet/consumeLesson/walletRemainLessons/consumptionsOf</span> —— <b>充值算一次收入进 billPayments，扣课只写 consumptions 绝不进（防账翻倍）</b>，请假/缺席不扣、不透支。③ 学员档案显示已上课/剩余节数/余额+扣费流水单，收费表加「扣课」入口，抽屉与提示中英越双语。<b>验证</b>：新口径冒烟 25/25、业务核心 38/38（[5]迁到5档+300k/6M）、p107-vnd 135/135（迁到 semester 6M/20节、fixture 带 __feeV2 防冲）、宣传册 69/69、施工图 55/0、p101 39/39、p102 36/36、说明一致 27/27、p103-fees 49/49、健康 45/0（技能镜像同步）、主 script 块 node --check PASS —— 全绿。<b>迁移说明</b>：旧探针的红是Tony改口径后的合法迁移，非放水；没改产品去迁就测试。<b>没动</b>：12 板块结构、Firebase 生产、四闸门（仍 0/4）、发布（Tony 手点）、推云。<b>未发布、未 push、未 commit</b>。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ 2026-11-28 ============ -->
+  <div class="day-panel" data-day="2026-11-28">
+    <div class="card">
+      <h2>2026-11-28 · 打磨记录<span class="n">2 行 · 已打磨 2 · 待打磨 0</span><span class="sp"></span>
+        <span class="hint">✅已打磨 · ⏳打磨中 · ⬜待打磨 · ⛔搁置 · 等验收</span></h2>
+      <div class="bd">
+        <table>
+          <thead><tr>
+            <th>编号</th><th>打磨项</th><th>类别</th><th>状态</th><th>提出</th><th>完成</th><th>记录</th>
+          </tr></thead>
+          <tbody>
+            <tr>
+              <td class="mono nw">P-221</td>
+              <td><b>【宣传中心 · 第 3 步】旧视频入口退休 + 两张地图同步收口</b><br><span style="color:var(--ink3);font-size:12px">侧栏旧「宣传视频」入口隐藏 · 视频工厂退休留退路 · 生态图/施工图同步</span></td>
+              <td class="nw">业务部 · 宣传中心</td>
+              <td><span class="b done">✅已打磨</span></td>
+              <td class="mono nw">11-28</td>
+              <td class="mono nw">11-28</td>
+              <td>Tony 说「第 3 步」。<b>改前备份</b> <span class="mono">/tmp/biz.before-step3-20261128-112002.html</span>、<span class="mono">/tmp/system-ecosystem-map.before-step3-20261128-112002.html</span>、<span class="mono">/tmp/flow-map.before-step3-20261128-112002.html</span>。<b>改动</b>：① docs/biz.html 侧栏旧「宣传视频」跳转入口（<span class="mono">data-go="video" id="navVideo"</span>）用 HTML 注释隐藏，保留 video.html 文件、本地桥、跳转逻辑 —— 将来恢复只需放开一个 <span class="mono">&lt;a&gt;</span>。② docs/system-ecosystem-map.html 决策台账㉧加「工厂退休」标记+11-28 更新说明，云端「暂不接」改「已接 Supabase」，技能层删旧「不接云端存储」规矩+加 11-28 状态（工厂退休/Pavo/视频墙/留退路）。③ docs/flow-map.html 宣传册段升级「宣传中心」说明（海报墙/视频墙/分发台三标签），编号字典「宣传素材」改「宣传中心·海报」加「宣传中心·视频 <span class="mono">S.videos</span>」，流程图节点改名，页脚汇总补 P-219/P-220。<b>验证</b>：施工图自洽 55/0、漂移 45/0、业务核心 36/36、宣传册 69/69、P-101 编号字典 39/39、P-102 折叠 36/36、说明一致性 27/27、主 script 块 node --check PASS —— 全绿。<b>没动</b>：12 板块结构、Firebase 生产、四闸门（仍 0/4）、发布（Tony 手点）、video.html 与桥（保留）。<b>未发布、未 push、未 commit</b>。</td>
+            </tr>
+            <tr>
+              <td class="mono nw">P-220</td>
+              <td><b>【宣传中心 · 第 2 步】加「分发台」</b><br><span style="color:var(--ink3);font-size:12px">选成果 → 出三平台文案 → 复制/下载 → 人手动贴</span></td>
+              <td class="nw">业务部 · 宣传中心</td>
+              <td><span class="b done">✅已打磨</span></td>
+              <td class="mono nw">11-28</td>
+              <td class="mono nw">11-28</td>
+              <td>Tony 确认第 1 步后说「进行第二步」。<b>改前备份</b> <span class="mono">/tmp/biz.html.before-distribute-20261128-111427</span>。<b>改动（docs/biz.html）</b>：pc-tabs 加第三个标签「📤 分发台」+ 面板；CSS 加 <span class="mono">.ds-*</span>（含手机单列）；JS 加 <span class="mono">initDistribute()/dsSelected()/renderDistribute()/switchDsPlat()/dsCopyText()/copyDsText()/downloadDs()/dsStatus()</span>。下拉从 <span class="mono">S.assets</span>(Output) + <span class="mono">S.videos</span> 取成果（optgroup 分组）；预览区视频/海报分别渲染；三平台（Zalo 短口语带钩子 / FB 带话题标签 / WeChat 正式完整）本地模板出文案，<b>不调付费 API</b>，文案区可编辑、占位符 [联系电话]/[主页链接] 让 Tony 补真实信息；复制走 execCommand + clipboard 兜底；下载走 fetch→blob→ObjectURL（跨域）。<b>验证</b>：主 script 块 node --check 通过；业务核心 36/36、宣传册 69/69、健康 45/45、分发台静态 21/21、运行时 11/11 全绿。<b>没动</b>：12 板块结构、Firebase 生产、四闸门（仍 0/4）、发布（Tony 手点）、自动发帖（踩授权/收费红线，明确不做）、第 3 步（隐藏旧入口+同步地图）未做。<b>未发布、未 push</b>。</td>
+            </tr>
+            <tr>
+              <td class="mono nw">P-219</td>
+              <td><b>【宣传中心 · 第 1 步】业务部加「视频墙」</b><br><span style="color:var(--ink3);font-size:12px">Pavo 退休工厂，仓库并进业务部 · 视频文件的家=Supabase 云端</span></td>
+              <td class="nw">业务部 · 宣传中心</td>
+              <td><span class="b done">✅已打磨</span></td>
+              <td class="mono nw">11-28</td>
+              <td class="mono nw">11-28</td>
+              <td>Tony 定「视频文件的家在云端 Supabase、开始第 1 步」。<b>改前备份</b> <span class="mono">/tmp/biz.html.before-video-wall-20261128-110205</span>。<b>改动（docs/biz.html）</b>：原「宣传素材」板块升级「宣传中心」，加 <span class="mono">pc-tabs</span> 标签栏（📷海报墙原样 / 🎬视频墙新增）；视频墙数据 <span class="mono">S.videos[]</span>（同 <span class="mono">zhops.biz.v1</span>，只存 URL+标题+状态，load 补空数组兼容老存盘）；复用 SB 配置，<span class="mono">loadVideoCloud()</span> 从 <span class="mono">posters/zhops-video/output/</span> 列目录自动登记（公开 key 实测可列）；登记/编辑表单、状态循环（草稿→测试中→已发→退役）、删除（只删记录不删云端）。<b>Pavo 成片</b>经 ASCII 文件名（中文名触发 Supabase InvalidKey）上传 <span class="mono">output-pavo-hsk1-v1-20261128.mp4</span>（11.3MB，公开 URL HTTP 206；误传的重复路径对象已清理）。<b>验证</b>：海报探针 69/69、业务核心 36/36、视频墙自建运行时 16/16；主 script 块 node --check 通过。Chrome 无头自动化卡住（已清理无残留），改以 Supabase API 实测列目录/上传/206 取代。<b>没动</b>：12 板块结构（data-go 跳转不算板块）、Firebase 生产、四闸门（仍 0/4）、发布（Tony 手点）、第 2/3 步（分发台/隐藏旧入口）未做。<b>未发布、未 push</b>。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="day-panel" data-day="2026-11-25">
     <div class="card">
       <h2>2026-11-25 · 打磨记录<span class="n">2 行 · 已打磨 2 · 待打磨 0</span><span class="sp"></span>
         <span class="hint">✅已打磨 · ⏳打磨中 · ⬜待打磨 · ⛔搁置 · 等验收</span></h2>
