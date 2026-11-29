@@ -6709,10 +6709,44 @@ var BIZ_VI = {
   "已提交财务：": "Đã gửi tài chính: ",
   "提交失败：": "Gửi thất bại: ",
   "这个环境不支持联网": "Môi trường này không hỗ trợ mạng",
+  /* ★ 2026-11-29：宣传中心 / 视频墙 / 分发台 / 收费重构新增界面文案（P-219~P-222）。
+     P-138 越语探针扫出 29 条系统界面中文残留，逐条整串补字典；演示数据不翻。 */
+  "宣传中心": "Trung tâm truyền thông",
+  "海报 + 视频 · 成果归一处，分发到各平台": "Poster + video · gom thành quả một chỗ, phân phối các nền tảng",
+  "📷 海报墙": "📷 Bảng poster",
+  "🎬 视频墙": "🎬 Bảng video",
+  "📤 分发台": "📤 Bàn phân phối",
+  "视频墙": "Bảng video",
+  "分发台": "Bàn phân phối",
+  "Pavo 出的片 · 存 Supabase 云端 · 系统只存链接": "Video Pavo tạo · lưu trên đám mây Supabase · hệ thống chỉ lưu liên kết",
+  "☁︎ 从云端读": "☁︎ Đọc từ đám mây",
+  "+ 登记视频": "+ Đăng ký video",
+  "登记视频": "Đăng ký video",
+  "还没有视频。": "Chưa có video.",
+  "点「☁︎ 从云端读」拉取 Pavo 成品，或「+ 登记视频」手填链接。": "Bấm «☁︎ Đọc từ đám mây» để lấy video Pavo, hoặc «+ Đăng ký video» để điền liên kết.",
+  "选成果 → 出文案 → 复制/下载 → 你手动贴到各平台": "Chọn thành quả → tạo nội dung → sao chép/tải → bạn tự dán lên các nền tảng",
+  "— 选一条成果 —": "— Chọn một thành quả —",
+  "先选一条海报或视频": "Chọn một poster hoặc video trước",
+  "📋 复制文案": "📋 Sao chép nội dung",
+  "⬇ 下载素材": "⬇ Tải tài liệu",
+  "系统不会自动发帖——各平台要账号授权（有的收费），踩\"不花钱、不擅自上云\"的线。": "Hệ thống không tự đăng bài — các nền tảng cần ủy quyền tài khoản (có nền tảng thu phí), tránh đường «không tốn tiền, không tự đẩy lên mây».",
+  "文案是本地模板生成，可随时改；复制/下载后由你手动贴。发布仍你手点。": "Nội dung tạo từ mẫu có sẵn, sửa được anytime; sau khi sao chép/tải, bạn tự dán. Đăng bài vẫn do bạn bấm.",
+  "扣课": "Trừ tiết",
+  "收费类型": "Loại thu phí",
+  "单次付（一次课收一次）": "Trả từng buổi (thu mỗi lần học)",
+  "预存扣费（先存钱，上课扣节）": "Nạp sẵn trừ dần (nạp trước, trừ theo tiết)",
+  "线下开班（1节1.5h）": "Lớp offline (1 tiết 1,5h)",
+  "一对一（1节·待定价）": "One-on-one (1 tiết · chưa định giá)",
+  "线上学生（1节·待定价）": "Học viên online (1 tiết · chưa định giá)",
+  "学期包（3个月）": "Gói học kỳ (3 tháng)",
 };
 
 /* ---- 带数字 / 带数据的整句规则：整串命中，数据原样带回 ---- */
 var BIZ_VI_RE = [
+  /* ★ 2026-11-29：价格表 option = 包名 + " (金额 VND)"，包名已在字典里 → 整串命中、金额原样带回。
+     只匹配字典里有的包名，演示数据/别的动态串不会被啃。 */
+  { re:/^(线下开班（1节1\.5h）|学期包（3个月）|一对一（1节·待定价）|线上学生（1节·待定价）) \(([\d.]+) VND\)$/,
+    to:function(m){ return (BIZ_VI[m[1]] || m[1]) + ' (' + m[2] + ' VND)'; } },
   /* ★ 2026-11-14（L-01 ② / ③）：动态串一律整句命中，不逐词拆。 */
   { re:/^转成学员 · (.+)$/, to:function(m){ return 'Chuyển thành học viên · ' + m[1]; } },
   { re:/^已转 (\S+)$/, to:function(m){ return 'Đã chuyển ' + m[1]; } },

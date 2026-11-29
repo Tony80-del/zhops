@@ -165,7 +165,7 @@ code{font-family:var(--mono);font-size:12px;background:var(--surface-3);padding:
 
   <!-- ============ 日期切换 ============ -->
   <div class="days">
-    <button class="on" data-day="2026-11-29">2026-11-29 · 今天<span class="c">3</span></button>
+    <button class="on" data-day="2026-11-29">2026-11-29 · 今天<span class="c">5</span></button>
     <button data-day="2026-11-28">2026-11-28<span class="c">1</span></button>
     <button data-day="2026-11-25">2026-11-25<span class="c">2</span></button>
     <button data-day="2026-11-24">2026-11-24<span class="c">1</span></button>
@@ -564,7 +564,7 @@ code{font-family:var(--mono);font-size:12px;background:var(--surface-3);padding:
   <!-- ============ 2026-11-29 ============ -->
   <div class="day-panel on" data-day="2026-11-29">
     <div class="card">
-      <h2>2026-11-29 · 打磨记录<span class="n">3 行 · 已打磨 3 · 待打磨 0</span><span class="sp"></span>
+      <h2>2026-11-29 · 打磨记录<span class="n">5 行 · 已打磨 5 · 待打磨 0</span><span class="sp"></span>
         <span class="hint">✅已打磨 · ⏳打磨中 · ⬜待打磨 · ⛔搁置 · 等验收</span></h2>
       <div class="bd">
         <table>
@@ -572,6 +572,24 @@ code{font-family:var(--mono);font-size:12px;background:var(--surface-3);padding:
             <th>编号</th><th>打磨项</th><th>类别</th><th>状态</th><th>提出</th><th>完成</th><th>记录</th>
           </tr></thead>
           <tbody>
+            <tr>
+              <td class="mono nw">P-226</td>
+              <td><b>【探针全绿】修收费重构遗留 3 红 + 补新功能越语字典</b><br><span style="color:var(--ink3);font-size:12px">biz-stuid 补升级标记 · video harness 补 URLSearchParams · p138 断言迁移+界面文案入字典</span></td>
+              <td class="nw">业务部 · 探针</td>
+              <td><span class="b done">✅已打磨</span></td>
+              <td class="mono nw">11-29</td>
+              <td class="mono nw">11-29</td>
+              <td>Tony 拍板「单独一轮修全绿」。<b>总管规矩</b>：探针红先分清产品 vs 断言，拿备份对照 + 反向控制验断言非摆设。<b>3 红分三类</b>：① check-biz-stuid 27/27——旧 fixture 缺 <span class="mono">__feeV2</span> 标记被 load() 重灌，两处 fixture 补 <span class="mono">__feeV2/__feeV2BlankB001</span>；② check-video 73/73——harness vm ctx 缺 <span class="mono">URLSearchParams</span> 致顶层 canvaHandleCallback ReferenceError，在 <span class="mono">harness.js:177</span> 补（通用基础设施修复）；③ check-p138 68/68——a) <b>真产品欠账</b>：本轮宣传中心/视频墙/分发台/扣课/价格表等 29 条新界面文案没进越语字典，扫描残留 191→29→0，补 BIZ_VI 29 条+价格 option 正则；b) 断言过期：B-001 已按 P-223 清空，④b 改用 <span class="mono">__BIZ_TEST__._seed()</span> 内存造场景（排 ⑤ 之后避免 normalizeBiz 补 seq 污染逐字比对）、演示白名单剔 2 条界面文案、P-155 锚词改 <span class="mono">Học phí chuẩn</span>。<b>验证</b>：反向控制撤一条字典→④ 复现 9 红（证明守门）；全套 run.sh <b>81/0 全绿</b>（修前 78/3）。<b>改前备份</b> <span class="mono">/tmp/{biz.html.before-vi-extend-20261129-1419, *_before-fee-migrate-20261129.js}</span>。<b>没动</b>：12 板块结构、Firebase 生产、四闸门（仍 0/4）、发布闸门。<b>产品 biz.html 改了越语字典 → 线上需重新发布才生效（待 Tony 点头）；未 commit/push</b>。</td>
+            </tr>
+            <tr>
+              <td class="mono nw">P-225</td>
+              <td><b>【发布闸门】线上 Pages 更新到本轮全部改动</b><br><span style="color:var(--ink3);font-size:12px">Tony 点头后执行 publish-zhops.sh · 6 文件上线 · 三件复核全绿</span></td>
+              <td class="nw">跨端 · 发布</td>
+              <td><span class="b done">✅已打磨</span></td>
+              <td class="mono nw">11-29</td>
+              <td class="mono nw">11-29</td>
+              <td>Tony 确认「线上也更新」→ 执行 <span class="mono">sh build/publish-zhops.sh</span>，把 12 个页面（本轮变化 6 个：biz / flow-map / index(=主端) / system-ecosystem-map / video / zhops-polish）推到 Pages 仓库 <span class="mono">Tony80-del/zhops</span>。发布前确认源仓库干净+HEAD=663c9fd、白名单只含产物（两个 .bak 未带上）、保险丝齐全。<b>发布后三件复核全绿</b>：① 线上 biz.html sha256=12e1aa31…、主端 index.html sha256=7d597445…，与本地产物逐字一致（Pages 延迟约 50 秒后生效，首轮拉到旧版属正常）；② 线上原文 grep：chargeType 13 处 / 宣传中心 10 处 / 线下开班 2 处 / 旧 hsk1=8M 残留 0；③ 无头 Chrome dump-dom 线上业务部 422406 字节、含新收费文字、JS 异常 0。主端 2 处 <span class="mono">2026-10-08</span> 均为注释（改动说明+函数举例），非活逻辑。<b>没动</b>：Firebase 生产、四端存盘数据、四闸门（仍 0/4）、3 个业务部探针红（另行一轮）。未 push 源仓库（本轮只动工作台账，Tony 未要求提交）。</td>
+            </tr>
             <tr>
               <td class="mono nw">P-224</td>
               <td><b>【主端 · 排课矩阵】日期跟当月走</b><br><span style="color:var(--ink3);font-size:12px">线下/线上矩阵每次打开自动落到当前月，不再卡 2026-10</span></td>
