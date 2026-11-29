@@ -165,7 +165,7 @@ code{font-family:var(--mono);font-size:12px;background:var(--surface-3);padding:
 
   <!-- ============ 日期切换 ============ -->
   <div class="days">
-    <button class="on" data-day="2026-11-29">2026-11-29 · 今天<span class="c">5</span></button>
+    <button class="on" data-day="2026-11-29">2026-11-29 · 今天<span class="c">7</span></button>
     <button data-day="2026-11-28">2026-11-28<span class="c">1</span></button>
     <button data-day="2026-11-25">2026-11-25<span class="c">2</span></button>
     <button data-day="2026-11-24">2026-11-24<span class="c">1</span></button>
@@ -564,7 +564,7 @@ code{font-family:var(--mono);font-size:12px;background:var(--surface-3);padding:
   <!-- ============ 2026-11-29 ============ -->
   <div class="day-panel on" data-day="2026-11-29">
     <div class="card">
-      <h2>2026-11-29 · 打磨记录<span class="n">5 行 · 已打磨 5 · 待打磨 0</span><span class="sp"></span>
+      <h2>2026-11-29 · 打磨记录<span class="n">7 行 · 已打磨 7 · 待打磨 0</span><span class="sp"></span>
         <span class="hint">✅已打磨 · ⏳打磨中 · ⬜待打磨 · ⛔搁置 · 等验收</span></h2>
       <div class="bd">
         <table>
@@ -572,6 +572,24 @@ code{font-family:var(--mono);font-size:12px;background:var(--surface-3);padding:
             <th>编号</th><th>打磨项</th><th>类别</th><th>状态</th><th>提出</th><th>完成</th><th>记录</th>
           </tr></thead>
           <tbody>
+            <tr>
+              <td class="mono nw">P-228</td>
+              <td><b>【招生漏斗改版】能量核心 + 卫星节点</b><br><span style="color:var(--ink3);font-size:12px">梯形漏斗 → 深色数据舱 · 中心总转化率双环 · 5 卫星节点按人数 · 能量束流光</span></td>
+              <td class="nw">业务部 · 总览</td>
+              <td><span class="b done">✅已打磨</span></td>
+              <td class="mono nw">11-29</td>
+              <td class="mono nw">11-29</td>
+              <td>Tony 从 4 个延展方向拍板「B 能量核心 + 卫星节点」（先前嫌梯形漏斗丑，一路看了 3 科技漏斗 / 5 非漏斗替代 / 4 赛道改良 / 4 延展方向，全部 demo 在 /tmp/funnel-demo/ 未动生产）。<b>改前备份</b> <span class="mono">/tmp/biz.html.before-energy-core-20261129-1510</span>。<b>改动（docs/biz.html）</b>：CSS 原 <span class="mono">.fn-*</span> 梯形 → 深色数据舱（radial-gradient+网格）+ SVG + <span class="mono">.ec-*</span> 动效（ecIn/ecSpin/ecSpinRev/ecGlow/ecFloat/ecFlow）+ reduce 与手机断点；JS 保留 stages/fmax 业务口径，渲染改为 <span class="mono">hexPts()</span> 六边形 5 卫星（节点随人数）+ 能量束（层间转化率写中点、红色 -lost 流失）+ 中心双环核心显示 totalRate。业务口径一字不动：已报名只数有 leadId 学员（防倒挂）、总转化率只算从线索转化、P-153 说明句、中越双语 FT。<b>探针迁移（合法，业务口径断言原样保留）</b>：check-funnel.js 备份 <span class="mono">/tmp/check-funnel.before-energy-20261129.js</span>，[1]梯形→核心结构、[2]fn-gap→能量束、[5]6动效→新动效、reduce 断言加强；[3]总转化率+口径、[4]防倒挂、[6]无障碍/P-153 保留。<b>反向控制</b>：故意把核心数字改 XX% → 21/22 报红，还原 → 22/22。<b>验证全绿</b>：check-funnel 22/22、全套 run.sh 81/0、主 script node --check PASS、无头 Chrome dump-dom SVG 正常渲染（六边形 12 / 核心圆 5 / 无 JS 异常）。截图 /tmp/biz-energy-core.png。<b>没动</b>：12 板块结构、Firebase 生产、四闸门（仍 0/4）、发布（Tony 手点）、"已报名口径"（Tony 未点头改）。<b>未发布、未 push（本轮记账前）、未 commit</b>。</td>
+            </tr>
+            <tr>
+              <td class="mono nw">P-227</td>
+              <td><b>【线上 Pages 重发】越语字典修正生效</b><br><span style="color:var(--ink3);font-size:12px">P-226 补的 29 条新界面越语文案推上线 · 发布后三件复核全绿</span></td>
+              <td class="nw">发布闸门</td>
+              <td><span class="b done">✅已打磨</span></td>
+              <td class="mono nw">11-29</td>
+              <td class="mono nw">11-29</td>
+              <td>Tony 就 P-226 的越语修正点头「重发线上 Pages」。<b>发布前安全确认</b>：源仓库干净 HEAD=648e68f、目标仓库无分叉（2 个未跟踪备份不入白名单）。<b>执行</b> <span class="mono">sh build/publish-zhops.sh</span>，推 2 个变化页 biz.html + zhops-polish.html。<b>发布后三件复核全绿</b>：① 线上 sha 与本地产物逐字一致（biz=<span class="mono">b6733386…</span>、zhops-polish=<span class="mono">8cece2d2…</span>，Pages 延迟约 50 秒后生效）；② 线上原文 grep：新越语字典 Trung tâm truyền thông / Bàn phân phối / Loại thu phí / Lớp offline / Học phí chuẩn 全命中，线上台账 P-226 命中；③ 无头 Chrome dump-dom 线上业务部 425573 字节、JS 异常 0。<b>没动</b>：四闸门（仍 0/4）、Firebase 生产、自动发帖。四闸门仍 0/4、发布 Tony 手点。</td>
+            </tr>
             <tr>
               <td class="mono nw">P-226</td>
               <td><b>【探针全绿】修收费重构遗留 3 红 + 补新功能越语字典</b><br><span style="color:var(--ink3);font-size:12px">biz-stuid 补升级标记 · video harness 补 URLSearchParams · p138 断言迁移+界面文案入字典</span></td>

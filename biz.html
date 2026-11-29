@@ -332,50 +332,43 @@ select.inp:focus,input.inp:focus{border-color:var(--brand);}
 .quote-card .row b{color:var(--ink);font-family:var(--mono);}
 .quote-card .row.due{color:var(--bad);font-weight:500;}
 
-/* ---------------- 招生漏斗（P-185 · 真漏斗形 + 6 种动效） ---------------- */
-.funnel{display:flex;flex-direction:column;align-items:center;gap:0;position:relative;padding:6px 0 2px}
-.fn-row{position:relative;width:100%;display:flex;justify-content:center}
-/* 梯形：用 clip-path 逐层收窄 */
-.fn-seg{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;
-  color:#fff;font-size:12.5px;font-weight:600;min-height:46px;cursor:default;
-  transition:transform .18s ease,filter .18s ease;
-  clip-path:polygon(0 0,100% 0,calc(100% - 26px) 100%,26px 100%);
-  animation:fnIn .5s cubic-bezier(.22,1,.36,1) both;
-  transform-origin:center top}
-.fn-seg:hover{transform:scale(1.02);filter:brightness(1.12);z-index:2}
-.fn-seg .fn-l{opacity:.96;letter-spacing:.3px}
-.fn-seg .fn-v{font-family:var(--mono);font-size:17px;font-weight:800;letter-spacing:.5px}
-.fn-seg .fn-r{font-family:var(--mono);font-size:11px;opacity:.9;font-weight:600}
-@keyframes fnIn{from{opacity:0;transform:translateY(-10px) scaleX(.7)}to{opacity:1;transform:none}}
-/* 层间流失标注 */
-.fn-gap{display:flex;align-items:center;justify-content:center;gap:8px;height:26px;font-size:11px;
-  color:var(--bad);font-family:var(--mono);animation:fnFade .45s ease both}
-.fn-gap .ar{font-size:13px;line-height:1}
-@keyframes fnFade{from{opacity:0}to{opacity:1}}
-/* 顶部流动光带（水往下流） */
-.funnel::before{content:"";position:absolute;left:50%;top:0;width:2px;height:100%;
-  background:linear-gradient(180deg,transparent,rgba(255,255,255,.85),transparent);
-  opacity:.35;pointer-events:none;animation:fnFlow 3.2s linear infinite;z-index:3}
-@keyframes fnFlow{0%{transform:translateY(-100%)}100%{transform:translateY(100%)}}
-/* 底层呼吸 */
-.fn-seg.fn-last{animation:fnIn .5s cubic-bezier(.22,1,.36,1) both,fnBreathe 2.6s ease-in-out 1s infinite}
-@keyframes fnBreathe{50%{box-shadow:0 0 22px rgba(15,123,82,.55)}}
-/* 总转化率 */
-.fn-total{margin-top:12px;display:flex;align-items:center;justify-content:center;gap:9px;
-  font-size:12px;color:var(--ink2);background:var(--surface-2);border:1px dashed var(--line2);
-  border-radius:8px;padding:8px 14px;animation:fnFade .6s ease both}
-.fn-total b{font-family:var(--mono);font-size:15px;color:var(--brand)}
+/* ---------------- 招生漏斗（P-227 · 能量核心 + 卫星节点） ---------------- */
+/* 深色数据舱：嵌在浅色业务部页面里的一块科技 HUD */
+.funnel{position:relative;padding:14px 10px 10px;border-radius:12px;
+  background:radial-gradient(420px 200px at 50% 0%,rgba(34,211,238,.10),transparent 70%),
+             radial-gradient(420px 200px at 50% 100%,rgba(167,139,250,.08),transparent 70%),
+             linear-gradient(160deg,#0c1730,#070d1a);
+  overflow:hidden}
+.funnel::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.12;
+  background-image:linear-gradient(rgba(80,140,220,.25) 1px,transparent 1px),linear-gradient(90deg,rgba(80,140,220,.25) 1px,transparent 1px);
+  background-size:22px 22px}
+.funnel svg{display:block;width:100%;max-width:560px;margin:0 auto;position:relative;z-index:1;overflow:visible}
+.ec-v{font-family:var(--mono);font-weight:800}
+.fn-total{margin-top:6px;display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:wrap;
+  font-size:12px;color:#a9c2e0;text-align:center;position:relative;z-index:1;animation:ecIn .6s ease both}
+.fn-total b{font-family:var(--mono);font-size:15px;color:#34d399}
+.fn-total span{color:#5f7aa0}
+/* 6 种动效：入场 / 错峰 / 数字滚动 / 旋转 / 流光 / 呼吸 */
+@keyframes ecIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes ecSpin{to{transform:rotate(360deg)}}
+@keyframes ecSpinRev{to{transform:rotate(-360deg)}}
+@keyframes ecGlow{50%{opacity:.4}}
+@keyframes ecFloat{50%{transform:translateY(-6px)}}
+@keyframes ecFlow{to{stroke-dashoffset:-36}}
+.ec-rise{animation:ecIn .55s cubic-bezier(.22,1,.36,1) both}
+.ec-spin{transform-box:fill-box;transform-origin:center;animation:ecSpin 18s linear infinite}
+.ec-spin-rev{transform-box:fill-box;transform-origin:center;animation:ecSpinRev 24s linear infinite}
+.ec-glow{animation:ecGlow 2.6s ease-in-out infinite}
+.ec-float{animation:ecFloat 3s ease-in-out infinite}
+.ec-flow{stroke-dasharray:6 12;animation:ecFlow 1.6s linear infinite}
 @media(prefers-reduced-motion:reduce){
-  .funnel::before{animation:none;opacity:.12}
-  .fn-seg,.fn-seg.fn-last,.fn-gap,.fn-total{animation:none}
-  .fn-seg:hover{transform:none}
+  .funnel::before{opacity:.04}
+  .fn-total,.ec-rise,.ec-spin,.ec-spin-rev,.ec-glow,.ec-float,.ec-flow{animation:none}
 }
 @media(max-width:720px){
-  .fn-seg{min-height:42px;font-size:11.5px;gap:7px}
-  .fn-seg .fn-v{font-size:15px}
-  .fn-seg .fn-r{display:none}
+  .funnel{padding:10px 4px 8px}
+  .fn-total{font-size:11px}
 }
-
 /* ---------------- 活动卡片 ---------------- */
 .evt-card{border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:10px;background:var(--surface);transition:border-color .15s;}
 .evt-card:hover{border-color:var(--brand);}
@@ -2130,40 +2123,69 @@ function renderOverview(){
     { lbl:FT('已报名','Đã ghi danh'), val:S.students.filter(function(x){ return x && x.leadId; }).length, color:'#0f7b52' },
     { lbl:FT('在读','Đang học'),   val:S.students.filter(function(s){return s.status==='在读';}).length, color:'#0f7b52' },
   ];
+  /* 能量核心 + 卫星节点（P-227）：中心总转化，5 卫星=5 层，能量束相连。
+     ★ 业务口径全部沿用上面 stages：已报名只数有 leadId 的学员（防倒挂）、
+       总转化率口径「只算从线索转化的学员」、P-153 说明句在卡片下方。 */
   var fmax = Math.max.apply(null, stages.map(function(x){return x.val;})) || 1;
-  var fhtml = '';
-  stages.forEach(function(st,i){
-    var pct = Math.round(st.val / fmax * 100);
-    if(pct < 22) pct = 22;                    /* 太窄看不清，保底 */
-    var prev = i > 0 ? stages[i-1] : null;
-    var rate = (prev && prev.val) ? Math.round(st.val / prev.val * 100) : null;
-    var lost = (prev && prev.val > st.val) ? (prev.val - st.val) : 0;
-    if (i > 0){
-      fhtml += '<div class="fn-row"><div class="fn-gap" style="animation-delay:'+(i*0.09)+'s">'+
-        '<span class="ar">▼</span>'+
-        (lost ? FT('流失 '+lost+' 人','Mất '+lost+' người') : FT('无流失','Không mất'))+
-        (rate !== null ? FT(' · 转化 '+rate+'%',' · chuyển đổi '+rate+'%') : '')+
-        '</div></div>';
-    }
-    fhtml += '<div class="fn-row"><div class="fn-seg'+(i===stages.length-1?' fn-last':'')+'" '+
-      'style="width:'+pct+'%;background:'+st.color+';animation-delay:'+(i*0.09)+'s" '+
-      'title="'+st.lbl+' '+st.val+' '+FT('人','người')+(rate!==null?(FT(' · 相对上一层 ',' · so với tầng trên ')+rate+'%'):'')+'">'+
-      '<span class="fn-l">'+st.lbl+'</span>'+
-      '<span class="fn-v" data-cnt="'+st.val+'">0</span>'+
-      (rate !== null ? '<span class="fn-r">'+rate+'%</span>' : '')+
-    '</div></div>';
-  });
-  /* 总转化率：线索 → 已报名 */
   var top = stages[0].val || 0, won = stages[3].val || 0;
   var totalRate = top ? (won / top * 100).toFixed(1) : '0.0';
-  fhtml += '<div class="fn-total">'+FT('总转化率','Tỷ lệ chuyển đổi tổng')+' <b>'+totalRate+'%</b>'+
-           '<span style="color:var(--ink3)">'+FT('（线索 '+top+' → 已报名 '+won+' · 只算从线索转化的学员）',
-              '(Khách tiềm năng '+top+' → Đã ghi danh '+won+' · chỉ tính học viên chuyển từ khách tiềm năng)')+'</span></div>';
-  document.getElementById('funnel').innerHTML = fhtml;
+  var EC_COLORS = ['#22d3ee','#3b82f6','#a78bfa','#34d399','#fbbf24'];
+  var CX = 270, CY = 138, R = 104;
+  function hexPts(cx,cy,r){
+    var pts=[];
+    for(var k=0;k<6;k++){ var ang=Math.PI/180*(60*k); pts.push((cx+r*Math.cos(ang)).toFixed(1)+','+(cy+r*Math.sin(ang)).toFixed(1)); }
+    return pts.join(' ');
+  }
+  var eh = '<svg viewBox="0 0 540 296" role="img" aria-label="'+FT('招生转化能量图','Biểu đồ năng lượng chuyển đổi')+'">';
+  eh += '<defs>'+
+    '<filter id="ecGl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3" result="bb"/><feMerge><feMergeNode in="bb"/><feMergeNode in="SourceGraphic"/></feMerge></filter>'+
+    stages.map(function(x,i){return '<linearGradient id="ecg'+i+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+EC_COLORS[i]+'" stop-opacity=".45"/><stop offset="1" stop-color="'+EC_COLORS[i]+'" stop-opacity="1"/></linearGradient>';}).join('')+
+    '</defs>';
+  /* 外层旋转轨 */
+  eh += '<circle cx="'+CX+'" cy="'+CY+'" r="'+(R+30)+'" fill="none" stroke="rgba(120,170,230,.14)" stroke-width="1"/>';
+  eh += '<circle class="ec-spin" cx="'+CX+'" cy="'+CY+'" r="'+(R+30)+'" fill="none" stroke="rgba(34,211,238,.35)" stroke-width="1.5" stroke-dasharray="34 66"/>';
+  /* 5 个卫星节点 + 能量束 */
+  stages.forEach(function(st,i){
+    var a = -Math.PI/2 + i*(Math.PI*2/5);
+    var nx = CX + R*Math.cos(a), ny = CY + R*Math.sin(a);
+    var nr = 12 + st.val/fmax*15;                 /* 节点大小跟随人数 */
+    var prev = i>0 ? stages[i-1] : null;
+    var rate = (prev && prev.val) ? Math.round(st.val/prev.val*100) : null;
+    var lost = (prev && prev.val>st.val) ? (prev.val-st.val) : 0;
+    var cc = EC_COLORS[i];
+    /* 能量束（实线底 + 流光） */
+    eh += '<line x1="'+CX+'" y1="'+CY+'" x2="'+nx.toFixed(1)+'" y2="'+ny.toFixed(1)+'" stroke="'+cc+'" stroke-width="2" opacity=".25"/>';
+    eh += '<line class="ec-flow" x1="'+CX+'" y1="'+CY+'" x2="'+nx.toFixed(1)+'" y2="'+ny.toFixed(1)+'" stroke="'+cc+'" stroke-width="1.5" opacity=".8" style="animation-delay:'+(i*.2)+'s"/>';
+    /* 层间转化率写在能量束中点 */
+    if(rate !== null){
+      eh += '<text x="'+((CX+nx)/2).toFixed(1)+'" y="'+((CY+ny)/2-6).toFixed(1)+'" text-anchor="middle" fill="#22d3ee" font-size="9" class="ec-v">'+rate+'%</text>';
+    }
+    eh += '<g class="ec-rise" style="animation-delay:'+(i*.07)+'s">';
+    eh += '<polygon class="ec-spin-rev" points="'+hexPts(nx,ny,nr+6)+'" fill="none" stroke="'+cc+'" stroke-width="1" opacity=".45"/>';
+    eh += '<polygon points="'+hexPts(nx,ny,nr)+'" fill="url(#ecg'+i+')" stroke="'+cc+'" stroke-width="1.6" filter="url(#ecGl)"/>';
+    eh += '<text class="ec-v" x="'+nx.toFixed(1)+'" y="'+(ny+4)+'" text-anchor="middle" fill="#fff" font-size="13" data-cnt="'+st.val+'">0</text>';
+    var ty = ny + (ny < CY ? -nr-16 : nr+20);
+    eh += '<text x="'+nx.toFixed(1)+'" y="'+ty.toFixed(1)+'" text-anchor="middle" fill="#a9c2e0" font-size="10.5">'+st.lbl+'</text>';
+    if(lost){ eh += '<text class="ec-float" x="'+(nx+11).toFixed(1)+'" y="'+(ny+3).toFixed(1)+'" fill="#f87171" font-size="9" class="ec-v">-'+lost+'</text>'; }
+    eh += '</g>';
+  });
+  /* 中央核心：总转化率 */
+  eh += '<g class="ec-rise" style="animation-delay:.32s">';
+  eh += '<circle class="ec-spin" cx="'+CX+'" cy="'+CY+'" r="44" fill="none" stroke="#34d399" stroke-width="2" opacity=".35" stroke-dasharray="28 46"/>';
+  eh += '<circle class="ec-spin-rev" cx="'+CX+'" cy="'+CY+'" r="37" fill="none" stroke="#22d3ee" stroke-width="2.5" opacity=".6" stroke-dasharray="66 30"/>';
+  eh += '<circle class="ec-glow" cx="'+CX+'" cy="'+CY+'" r="30" fill="rgba(52,211,153,.08)" stroke="#34d399" stroke-width="1.5" filter="url(#ecGl)"/>';
+  eh += '<text class="ec-v" x="'+CX+'" y="'+(CY+2)+'" text-anchor="middle" fill="#34d399" font-size="18">'+totalRate+'%</text>';
+  eh += '<text x="'+CX+'" y="'+(CY+16)+'" text-anchor="middle" fill="#8fa6c8" font-size="8">'+FT('总转化','Tỷ lệ')+'</text>';
+  eh += '</g>';
+  eh += '</svg>';
+  eh += '<div class="fn-total">'+FT('总转化率','Tỷ lệ chuyển đổi tổng')+' <b>'+totalRate+'%</b>'+
+        '<span>'+FT('（线索 '+top+' → 已报名 '+won+' · 只算从线索转化的学员）',
+           '(Khách tiềm năng '+top+' → Đã ghi danh '+won+' · chỉ tính học viên chuyển từ khách tiềm năng)')+'</span></div>';
+  document.getElementById('funnel').innerHTML = eh;
 
   /* 数字滚动（count-up），尊重系统「减少动态效果」 */
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  Array.prototype.forEach.call(document.querySelectorAll('#funnel .fn-v'), function(el){
+  Array.prototype.forEach.call(document.querySelectorAll('#funnel .ec-v[data-cnt]'), function(el){
     var target = Number(el.getAttribute('data-cnt')) || 0;
     if (reduce || !window.requestAnimationFrame){ el.textContent = target; return; }
     var t0 = null, dur = 700;
