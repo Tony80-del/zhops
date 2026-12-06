@@ -486,7 +486,8 @@
         <b>为什么不用 R2</b>：R2 要 <b>attach billing</b>（绑卡）才能开通，Tony 明确先不绑卡。Supabase 免费 1GB 且<b>不要卡</b>。<br>
         <b>1GB 够不够</b>：按一年 300 张（300KB/张 = 90MB）算，<b>够用 11 年</b>。<br>
         <b>为什么不用 Firestore / localStorage 存图</b>：Firestore 单文档 1MB，10 张图就满，会把学员/财务数据一起拖死；localStorage 5MB，约 30 张就满。<b>所以图片存 Supabase，系统只存 URL。</b><br>
-        <b>已知限制</b>：Supabase 免费项目 7 天不活动会暂停（点一下恢复，数据不丢）。
+        <b>已知限制</b>：Supabase 免费项目 7 天不活动会暂停（点一下恢复，数据不丢）。<br>
+        <b>★ 已配自动心跳</b>（P-238 · 2026-12-06）：GitHub Actions 每天 08:00 碰一次，防它睡过去。2026-12-06 真被暂停过一次（11-29 最后碰它，正好第 7 天），Resume 后数据一个字节没丢。云端用量在老板端「🩺 系统健康」页显示（80% 标红）。本地留底跑 <span class="mono">云端留底.command</span> → <span class="mono">build/poster-archive/</span>。心跳表建一次就行：双击 <span class="mono">建心跳表.command</span> → ⌘V → ⌘↵。
       </div>
     </div>
 

@@ -241,6 +241,7 @@ h1{font-size:18px;margin:0}.sub{font-size:11px;color:#5b7185}
 <section class="view" id="v-health">
   <div class="vhdr"><b>🩺 系统健康</b><span class="sp"></span><span class="mini" id="hMeta">每周一自动巡检</span></div>
   <div id="hBody"><div class="ph">加载中…</div></div>
+  <div id="hCloud"></div>
 </section>
 </div>
 <div class="qmodal" id="qmodal" onclick="if(event.target===this)closeQ()">
@@ -769,6 +770,82 @@ function hrUrl(){
     '/databases/(default)/documents/'+FS.coll+'/healthreport?key='+encodeURIComponent(FS.key);
 }
 
+/* ============================================================
+   ☁️ 云端用量（P-238 · 2026-12-06）
+   - 数据源：zhops/storage（每天 08:00 由 GitHub Actions 写入）
+   - 为什么单独一个文档：health-check.js 只写 healthreport，
+     心跳脚本只写 storage。两个写者各占一个文档，谁也不会覆盖谁。
+   - 只读，不写任何东西
+   ============================================================ */
+var CS = { doc:null, ok:false };
+
+function csUrl(){
+  return 'https://firestore.googleapis.com/v1/projects/'+FS.pid+
+    '/databases/(default)/documents/'+FS.coll+'/storage?key='+encodeURIComponent(FS.key);
+}
+
+function fetchCloudUsage(cb){
+  if (typeof fetch !== 'function'){ cb && cb(false); return; }
+  fetch(csUrl()).then(function(r){ return r.ok ? r.json() : null; }).then(function(raw){
+    if (!raw || !raw.fields){ cb && cb(false); return; }
+    var p = raw.fields.payload && raw.fields.payload.stringValue;
+    if (!p){ cb && cb(false); return; }
+    var o; try{ o = JSON.parse(p); }catch(e){ cb && cb(false); return; }
+    CS.doc = o; CS.ok = true;
+    renderCloudUsage();
+    cb && cb(true);
+  }).catch(function(){ cb && cb(false); });
+}
+
+/* 单独一块，渲染到 hCloud 里。
+   ★ 绝不能因为它出错就影响上面的巡检报告 —— 包 try，失败就整块不显示。 */
+function renderCloudUsage(){
+  var el = document.getElementById('hCloud');
+  if (!el) return;
+  if (!CS.doc){ el.innerHTML = ''; return; }
+  var d = CS.doc;
+  var u = d.usage || {};
+  var b = d.beat || {};
+  if (u.error || !u.quotaMB){ el.innerHTML = ''; return; }
+
+  var pct = Number(u.usedPct) || 0;
+  var col = pct >= 80 ? '#e11d48' : pct >= 60 ? '#d97706' : '#059669';
+  var beatTxt = b.ok
+    ? (b.dbReady ? '✓ 数据库心跳' : '✓ Storage 心跳')
+    : '✗ 云端不通';
+  var beatCol = b.ok ? '#059669' : '#e11d48';
+
+  var h = '<div style="font-weight:700;margin:16px 0 8px;font-size:14px">☁️ 云端存储</div>'+
+    '<div style="background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:14px;margin-bottom:10px">'+
+    '<div style="display:flex;align-items:baseline;gap:8px">'+
+      '<span style="font-size:22px;font-weight:700;color:'+col+'">'+pct+'%</span>'+
+      '<span style="font-size:12px;color:#64748b">已用 '+(u.totalMB||0)+' MB / '+(u.quotaMB||1024)+' MB</span>'+
+    '</div>'+
+    '<div style="height:8px;background:#f1f5f9;border-radius:4px;margin:8px 0 10px;overflow:hidden">'+
+      '<div style="height:100%;width:'+Math.min(pct,100)+'%;background:'+col+';border-radius:4px"></div>'+
+    '</div>'+
+    '<div style="font-size:11.5px;color:#64748b">'+
+      (u.count||0)+' 个文件 · 心跳 <b style="color:'+beatCol+'">'+beatTxt+'</b>'+
+      ' · '+(d.at||'').replace('T',' ').slice(0,16)+
+    '</div>'+
+    (pct >= 80 ? '<div style="font-size:11.5px;color:#e11d48;margin-top:8px">⚠️ 快满了，该清理旧文件了（图墙里删大图会同时删云端）</div>' : '')+
+  '</div>';
+
+  /* 占空间前 3 名 */
+  var top = u.top || [];
+  if (top.length){
+    h += '<div style="font-size:11.5px;color:#94a3b8;line-height:1.7">占地方最多的：<br>';
+    top.slice(0,3).forEach(function(f){
+      var mb = (f.size||0)/1024/1024;
+      var sz = mb >= 1 ? mb.toFixed(2)+' MB' : Math.round((f.size||0)/1024)+' KB';
+      h += '· '+mrEsc(f.path)+' — '+sz+'<br>';
+    });
+    h += '</div>';
+  }
+
+  el.innerHTML = h;
+}
+
 /* ★ 拉不到时要说清楚，不能永远停在「加载中…」。
    2026-11-22 踩过：fetch 失败只调了 cb(false)，没人重渲染，
    页面就卡在加载态 —— 老板会以为「巡检还没跑」，其实是网络断了。 */
@@ -991,13 +1068,13 @@ document.querySelectorAll('.tabs button').forEach(function(b){
     b.addEventListener('click', function(){ fetchMarketReport(); });
   }
   if (b.dataset.t === 'health'){
-    b.addEventListener('click', function(){ fetchHealth(); });
+    b.addEventListener('click', function(){ fetchHealth(); fetchCloudUsage(); });
   }
 });
 
 render(); countUp(); startLive(); fetchMarketReport();
 /* 系统健康：进页面先静默拉一次，只为了点红角标；不抢市场周报的请求 */
-setTimeout(function(){ fetchHealth(); }, 2500);
+setTimeout(function(){ fetchHealth(); fetchCloudUsage(); }, 2500);
 })();
 </script>
 </body>

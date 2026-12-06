@@ -165,7 +165,8 @@ code{font-family:var(--mono);font-size:12px;background:var(--surface-3);padding:
 
   <!-- ============ 日期切换 ============ -->
   <div class="days">
-    <button class="on" data-day="2026-11-29">2026-11-29 · 今天<span class="c">8</span></button>
+    <button class="on" data-day="2026-12-06">2026-12-06 · 今天<span class="c">1</span></button>
+    <button data-day="2026-11-29">2026-11-29<span class="c">9</span></button>
     <button data-day="2026-11-28">2026-11-28<span class="c">1</span></button>
     <button data-day="2026-11-25">2026-11-25<span class="c">2</span></button>
     <button data-day="2026-11-24">2026-11-24<span class="c">1</span></button>
@@ -561,10 +562,10 @@ code{font-family:var(--mono);font-size:12px;background:var(--surface-3);padding:
   </div>
 
   <!-- ============ 2026-11-25 ============ -->
-  <!-- ============ 2026-11-29 ============ -->
-  <div class="day-panel on" data-day="2026-11-29">
+  <!-- ============ 2026-12-06 ============ -->
+  <div class="day-panel on" data-day="2026-12-06">
     <div class="card">
-      <h2>2026-11-29 · 打磨记录<span class="n">14 行 · 已打磨 14 · 待打磨 0</span><span class="sp"></span>
+      <h2>2026-12-06 · 打磨记录<span class="n">1 行 · 已打磨 1 · 待打磨 0</span><span class="sp"></span>
         <span class="hint">✅已打磨 · ⏳打磨中 · ⬜待打磨 · ⛔搁置 · 等验收</span></h2>
       <div class="bd">
         <table>
@@ -572,6 +573,41 @@ code{font-family:var(--mono);font-size:12px;background:var(--surface-3);padding:
             <th>编号</th><th>打磨项</th><th>类别</th><th>状态</th><th>提出</th><th>完成</th><th>记录</th>
           </tr></thead>
           <tbody>
+            <tr>
+              <td class="mono nw">P-238</td>
+              <td><b>【云端】Supabase 被暂停 → 恢复 + 自动心跳 + 用量监控 + 本地留底</b><br><span style="color:var(--ink3);font-size:12px">Tony 报「云端账户过期」；查出是免费档 7 天不活动暂停，不是过期也不是删除</span></td>
+              <td class="nw">跨端 · 云端/总管</td>
+              <td><span class="b done">✅已打磨</span></td>
+              <td class="mono nw">12-06</td>
+              <td class="mono nw">12-06</td>
+              <td>Tony 说「云端账户过期，图墙全裂」。<b>查证</b>：<span class="mono">wiyiequwbgidnpneiymp.supabase.co</span> 三个 DNS 全 NXDOMAIN，<span class="mono">supabase.com</span> 主站 200。官方文档（<span class="mono">free-project-pausing</span>，更新 2026-09-22）原文「Supabase pauses Free Plan projects that show low activity over a <b>7-day</b> period」——<b>是 7 天，不是一个月</b>；Tony 记的「一个月」实为「暂停后 <b>1 年内</b>还能救回来」的窗口。11-29 最后一次碰它（清空 approvals/bizpayments），到 12-06 正好第 7 天。<b>暂停 ≠ 删除</b>：暂停数据完好、点 Resume 就回来；删除官方明说「We cannot recover deleted projects」且密钥全失效。Tony 登录控制台确认项目还在（Paused）→ 点 <b>Resume project</b> 恢复。<b>恢复核查 6 项全过</b>：① 域名恢复解析（172.64.149.246 / 104.18.38.10）；② REST 根 401（能连上需鉴权，正常）；③ Storage 列目录 200；④ 四个分区全在（<span class="mono">input/</span>、<span class="mono">output/</span>、<span class="mono">zhops-video/{input,output}/</span>）；⑤ Pavo 成片公开 URL 200、<b>11837586 字节与本地 <span class="mono">build/video/out/Pavo招生片/final.mp4</span> 逐字节相同</b>（sha256 <span class="mono">e7166424…</span>）；⑥ README 公开 URL 200。<b>数据一个字节没丢</b>，<span class="mono">updated_at</span> 仍是 11-28 原时间戳。<br><b>Tony 拍板</b>：档次 <b>B</b>（建心跳表）+ 第 4 件<b>本地留底做</b>。理由：官方暂停文档措辞矛盾（前半句「user database activity」、后半句「API calls to your project」），而本项目 <span class="mono">/rest/v1/</span> 实测<b>表数量 0</b>（纯 Storage 项目），「打 Storage 算不算活跃」无法从文档确认 → 建 1 行表 100% 命中「数据库活动」。<br><b>新增四个文件</b>：① <span class="mono">.github/workflows/supabase-keepalive.yml</span> 每天 <span class="mono">0 1 * * *</span>（越南 08:00，与 market-weekly 错开）+ workflow_dispatch，<span class="mono">permissions: contents: read</span> 只读不 commit；② <span class="mono">build/cloud-keepalive.js</span> 心跳（优先查 <span class="mono">keepalive</span> 表，表没建自动退回 Storage 列目录）+ 递归算用量（<span class="mono">MAX_DEPTH=6</span>，文件夹特征 <span class="mono">!e.metadata && !e.id</span>）+ 写 Firestore <span class="mono">zhops/storage</span>（<b>单独文档，不塞 healthreport，避免与 health-check.js 互相覆盖</b>）；③ <span class="mono">build/cloud-keepalive.md</span> 心跳表 SQL（单行约束 + RLS 只给 select + 为什么安全五条）；④ <span class="mono">build/cloud-archive.js</span> + <span class="mono">云端留底.command</span> 云端→本地<b>单向</b>留底到 <span class="mono">build/poster-archive/</span>（已 gitignore），<b>只下载，绝不上传/删除/改云端</b>，只增不减。<br><b>实测</b>：心跳 <span class="mono">--dry</span> 自动降级 Storage 成功（5 文件 11.29 MB / 1024 MB = <b>1.1%</b>）；真跑写入 <span class="mono">zhops/storage</span> 回读正确；留底下载 5 文件全成功、<span class="mono">--verify</span> 5/5、视频 sha256 与本地原件一致。<b>老板端</b> <span class="mono">docs/boss.html</span> 加「☁️ 云端存储」块：独立 <span class="mono">CS</span> 对象 + 独立 <span class="mono">hCloud</span> 容器，显示百分比/已用 MB/进度条/文件数/心跳类型/占地方前 3 名，<b>80% 标红</b>，<b>拉不到就整块不显示、绝不拖垮上面的巡检报告</b>。<b>探针</b> <span class="mono">check-boss-health.js</span> 加 <span class="mono">[11]</span> 节 20 断言（含真跑 <span class="mono">renderCloudUsage</span> 六种情况：正常/数据库心跳/超 80%/云端不通/无数据/用量取不到）→ <b>75/0</b>；顺手修一条被新代码打破的精确匹配断言（<span class="mono">setTimeout(function(){ fetchHealth(); })</span> → 允许追加调用，<b>验意图不验写法</b>）。<b>反向控制</b>改坏 80% 阈值 / 去掉整块保护 / 改警告文案 → <b>71/4 报红 4 项</b>，证明断言非摆设。漂移检测 <b>10/10 零漂移</b>。<br><b>记账</b>：<span class="mono">knowledge/技术坑.md</span> 开张（7 天暂停完整 SOP + 恢复 4 步核验命令 + 暂停/删除对照表）；<span class="mono">knowledge/决策录.md</span> 加维护决策（不上 Pro、选 B、本地留底、单独文档四条理由）；<span class="mono">docs/system-ecosystem-map.html:489</span> 补自动心跳说明。<br><b>心跳表</b>：Tony 拍板「建」→ 做双击启动器 <span class="mono">建心跳表.command</span>（SQL 自动进剪贴板 + 打开 SQL Editor，⌘V 再 ⌘↵）。<b>查证</b>：本机只有 publishable / secret key，<b>都不能执行 DDL</b>（<span class="mono">/pg/query</span> 404、Management API 401），建表只能走 SQL Editor 手点。SQL 补 <span class="mono">grant select ... to anon</span>（<b>RLS 管行、grant 管表，两个都要</b>，否则公开 key 查出空）。<b>✅ Tony 已于 2026-12-06 16:08 在 SQL Editor 执行成功</b>：回读 <span class="mono">[{"id":1,"pinged_at":"2026-12-06T09:08:14.427204+00:00"}]</span>，脚本 <span class="mono">mode</span> 由 <span class="mono">storage</span> 转 <span class="mono">db</span>、<span class="mono">dbReady:true</span>，真跑写入 <span class="mono">zhops/storage</span> 回读正确，老板端实测显示「<b>✓ 数据库心跳</b>」。<b>写保护实测</b>：公开 key 插第 2 行 HTTP <b>401</b>（RLS 只给 select，改不了、塞不进）。<b>已知残留风险</b>：GitHub 会停用「60 天无提交仓库」的定时任务，决定不管（真 60 天没动代码说明项目停了）。<b>没动</b>：不上 Pro（$25/月 vs 用量 1.1%）、不绑卡、不换存储方案、四闸门仍 0/4、未碰 Firebase 生产、无密钥入库。<b>未 commit / 未 push / 未发布</b>。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ 2026-11-29 ============ -->
+  <div class="day-panel" data-day="2026-11-29">
+    <div class="card">
+      <h2>2026-11-29 · 打磨记录<span class="n">15 行 · 已打磨 15 · 待打磨 0</span><span class="sp"></span>
+        <span class="hint">✅已打磨 · ⏳打磨中 · ⬜待打磨 · ⛔搁置 · 等验收</span></h2>
+      <div class="bd">
+        <table>
+          <thead><tr>
+            <th>编号</th><th>打磨项</th><th>类别</th><th>状态</th><th>提出</th><th>完成</th><th>记录</th>
+          </tr></thead>
+          <tbody>
+            <tr>
+              <td class="mono nw">P-236</td>
+              <td><b>【发布】P-232/P-233 收口上线（源仓库 commit+push + Pages 发布 + 三件复核）</b><br><span style="color:var(--ink3);font-size:12px">Tony 勾「提交+发布收口」授权；清临时只删 demo 目录、备份全留</span></td>
+              <td class="nw">总管 · 发布闸门</td>
+              <td><span class="b done">✅已打磨</span></td>
+              <td class="mono nw">11-29</td>
+              <td class="mono nw">11-29</td>
+              <td>Tony 说「清理一下，家底什么还没做」并在清理清单勾「提交+发布收口（推荐）」→ 视为 commit/push + 发布授权。<b>commit</b> <span class="mono">f5e6acc</span>「漏斗已报名口径改按线索状态+财务清空收入按钮 (P-232/P-233)」6 files 140+/24-，push <span class="mono">b085c75..f5e6acc</span>，工作区干净、本地=远端。<b>清临时</b>：删 <span class="mono">/tmp/kpi-demo</span>、<span class="mono">/tmp/funnel-neg</span>（funnel-demo 此前已不在），<b>所有备份一律保留</b>（approvals-cloud.json / bizpayments-cloud.json / biz.html.before-funnel-enrolled / finance.before-clear-income 等）。<b>发布</b>：<span class="mono">sh build/publish-zhops.sh</span> rc=0，推 biz/finance/zhops-polish 三页（白名单含、保险丝齐全）。<b>三件复核全绿</b>：① 线上 sha 逐字一致（Pages 延迟，第 2 次拉到：biz <span class="mono">9e5537bb…</span>/finance <span class="mono">0edaccdf…</span>/polish <span class="mono">0b80467f…</span>）；② grep 线上原文——新口径 enrolled 2 处 / Quy mô 1 / dash-grid 7 / 累计线索 3 / P-153 说明句 3 在，旧口径 <span class="mono">students.filter leadId</span> 0 处，clearIncome 按钮在，台账 P-232/P-233 上线；③ 无头 Chrome 直开线上 biz（442636 字节）/finance（225591 字节）零 JS 报错，三栏结构齐（dash-grid 7/kcol 11/Quy mô 1）、clearIncome 在。<b>踩坑</b>：bash <span class="mono">declare -A</span> 数组下标用 <span class="mono">biz.html</span> 触发算术运算符语法错误，改用 case 分支。<b>没动</b>：四闸门仍 0/4、未碰 Firebase、无密钥入库。Tony 手点发布的闸门已由其勾选授权。</td>
+            </tr>
             <tr>
               <td class="mono nw">P-235</td>
               <td><b>【生产数据】清空云端 zhops/bizpayments（待入账中转镜像）</b><br><span style="color:var(--ink3);font-size:12px">Tony 说「📥 待入账为什么还残留，也必须清空」；只动数据，未改代码</span></td>
